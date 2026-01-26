@@ -19,7 +19,6 @@
 
 import logging
 import os
-from typing import Any, Callable, Dict, List, Optional
 
 from OCC.Core.AIS import AIS_Manipulator
 from OCC.Core.gp import gp_Trsf
@@ -33,17 +32,9 @@ log.setLevel(logging.DEBUG)
 
 
 class qtBaseViewer(QtWidgets.QWidget):
-    """
-    The base Qt Widget for an OCC viewer.
-    """
+    """The base Qt Widget for an OCC viewer"""
 
-    def __init__(self, parent: Optional[Any] = None) -> None:
-        """
-        Initializes the qtBaseViewer.
-
-        Args:
-            parent (QWidget, optional): The parent widget.
-        """
+    def __init__(self, parent=None):
         super(qtBaseViewer, self).__init__(parent)
         self._display = OCCViewer.Viewer3d()
         self._inited = False
@@ -60,25 +51,15 @@ class qtBaseViewer(QtWidgets.QWidget):
 
         self.setAutoFillBackground(False)
 
-    def resizeEvent(self, event: Any) -> None:
-        """
-        Called when the widget is resized.
-        """
+    def resizeEvent(self, event):
         super(qtBaseViewer, self).resizeEvent(event)
         self._display.View.MustBeResized()
 
-    def paintEngine(self) -> None:
-        """
-        Returns the paint engine.
-        """
+    def paintEngine(self):
         return None
 
 
 class qtViewer3d(qtBaseViewer):
-    """
-    A Qt Widget for an OCC viewer.
-    """
-
     # emit signal when selection is changed
     # is a list of TopoDS_*
     if hasattr(QtCore, "pyqtSignal"):  # PyQt5
@@ -88,10 +69,7 @@ class qtViewer3d(qtBaseViewer):
     else:
         raise IOError("no signal")
 
-    def __init__(self, *kargs: Any) -> None:
-        """
-        Initializes the qtViewer3d.
-        """
+    def __init__(self, *kargs):
         qtBaseViewer.__init__(self, *kargs)
 
         self.setObjectName("qt_viewer_3d")
@@ -106,25 +84,20 @@ class qtViewer3d(qtBaseViewer):
         self._selection = None
         self._drawtext = True
         self._qApp = QtWidgets.QApplication.instance()
-        self._key_map: Dict[int, Callable] = {}
+        self._key_map = {}
         self._current_cursor = "arrow"
-        self._available_cursors: Dict[str, QtGui.QCursor] = {}
+        self._available_cursors = {}
 
     @property
-    def qApp(self) -> Any:
-        """
-        A reference to the QApplication instance.
-        """
+    def qApp(self):
+        # reference to QApplication instance
         return self._qApp
 
     @qApp.setter
-    def qApp(self, value: Any) -> None:
+    def qApp(self, value):
         self._qApp = value
 
-    def InitDriver(self) -> None:
-        """
-        Initializes the driver.
-        """
+    def InitDriver(self):
         self._display.Create(window_handle=int(self.winId()), parent=self)
         # background gradient
         self._display.SetModeShaded()
@@ -141,10 +114,7 @@ class qtViewer3d(qtBaseViewer):
         }
         self.createCursors()
 
-    def createCursors(self) -> None:
-        """
-        Creates the cursors.
-        """
+    def createCursors(self):
         module_pth = os.path.abspath(os.path.dirname(__file__))
         icon_pth = os.path.join(module_pth, "icons")
 
@@ -165,10 +135,7 @@ class qtViewer3d(qtBaseViewer):
 
         self._current_cursor = "arrow"
 
-    def keyPressEvent(self, event: Any) -> None:
-        """
-        Called when a key is pressed.
-        """
+    def keyPressEvent(self, event):
         super(qtViewer3d, self).keyPressEvent(event)
         code = event.key()
         if code in self._key_map:
@@ -180,24 +147,15 @@ class qtViewer3d(qtBaseViewer):
         else:
             log.info("key: code %i not mapped to any function" % code)
 
-    def focusInEvent(self, event: Any) -> None:
-        """
-        Called when the widget gains focus.
-        """
+    def focusInEvent(self, event):
         if self._inited:
             self._display.Repaint()
 
-    def focusOutEvent(self, event: Any) -> None:
-        """
-        Called when the widget loses focus.
-        """
+    def focusOutEvent(self, event):
         if self._inited:
             self._display.Repaint()
 
-    def paintEvent(self, event: Any) -> None:
-        """
-        Called when the widget is painted.
-        """
+    def paintEvent(self, event):
         if not self._inited:
             self.InitDriver()
 
@@ -209,23 +167,17 @@ class qtViewer3d(qtBaseViewer):
             rect = QtCore.QRect(*self._drawbox)
             painter.drawRect(rect)
 
-    def wheelEvent(self, event: Any) -> None:
-        """
-        Called when the mouse wheel is scrolled.
-        """
+    def wheelEvent(self, event):
         delta = event.angleDelta().y()
         zoom_factor = 2.0 if delta > 0 else 0.5
         self._display.ZoomFactor(zoom_factor)
 
     @property
-    def cursor(self) -> str:
-        """
-        The current cursor.
-        """
+    def cursor(self):
         return self._current_cursor
 
     @cursor.setter
-    def cursor(self, value: str) -> None:
+    def cursor(self, value):
         if self._current_cursor != value:
             self._current_cursor = value
             if cursor := self._available_cursors.get(value):
@@ -233,20 +185,14 @@ class qtViewer3d(qtBaseViewer):
             else:
                 self.qApp.restoreOverrideCursor()
 
-    def mousePressEvent(self, event: Any) -> None:
-        """
-        Called when a mouse button is pressed.
-        """
+    def mousePressEvent(self, event):
         self.setFocus()
         ev = event.pos()
         self.dragStartPosX = ev.x()
         self.dragStartPosY = ev.y()
         self._display.StartRotation(self.dragStartPosX, self.dragStartPosY)
 
-    def mouseReleaseEvent(self, event: Any) -> None:
-        """
-        Called when a mouse button is released.
-        """
+    def mouseReleaseEvent(self, event):
         pt = event.pos()
         modifiers = event.modifiers()
 
@@ -272,10 +218,7 @@ class qtViewer3d(qtBaseViewer):
 
         self.cursor = "arrow"
 
-    def DrawBox(self, event: Any) -> None:
-        """
-        Draws a selection box.
-        """
+    def DrawBox(self, event):
         tolerance = 2
         pt = event.pos()
         dx = pt.x() - self.dragStartPosX
@@ -284,10 +227,7 @@ class qtViewer3d(qtBaseViewer):
             return
         self._drawbox = [self.dragStartPosX, self.dragStartPosY, dx, dy]
 
-    def mouseMoveEvent(self, evt: Any) -> None:
-        """
-        Called when the mouse is moved.
-        """
+    def mouseMoveEvent(self, evt):
         pt = evt.pos()
         # buttons = int(evt.buttons())
         buttons = evt.buttons()
@@ -339,10 +279,6 @@ class qtViewer3d(qtBaseViewer):
 
 
 class qtViewer3dWithManipulator(qtViewer3d):
-    """
-    A Qt Widget for an OCC viewer with a manipulator.
-    """
-
     # emit signal when selection is changed
     # is a list of TopoDS_*
     if hasattr(QtCore, "pyqtSignal"):  # PyQt5
@@ -350,10 +286,7 @@ class qtViewer3dWithManipulator(qtViewer3d):
     elif hasattr(QtCore, "Signal"):
         sig_topods_selected = QtCore.Signal(list)
 
-    def __init__(self, *kargs: Any) -> None:
-        """
-        Initializes the qtViewer3dWithManipulator.
-        """
+    def __init__(self, *kargs):
         qtBaseViewer.__init__(self, *kargs)
 
         self.setObjectName("qt_viewer_3d")
@@ -368,30 +301,28 @@ class qtViewer3dWithManipulator(qtViewer3d):
         self._selection = None
         self._drawtext = True
         self._qApp = QtWidgets.QApplication.instance()
-        self._key_map: Dict[int, Callable] = {}
+        self._key_map = {}
         self._current_cursor = "arrow"
-        self._available_cursors: Dict[str, QtGui.QCursor] = {}
+        self._available_cursors = {}
 
         # create empty manipulator
         self.manipulator = AIS_Manipulator()
-        self.trsf_manip: List[gp_Trsf] = []
+        self.trsf_manip = []
         self.manip_moved = False
 
-    def set_manipulator(self, manipulator: AIS_Manipulator) -> None:
-        """
-        Sets the manipulator to use.
+    def set_manipulator(self, manipulator):
+        r"""
+        Define the manipulator to reference
 
-        Args:
-            manipulator: The manipulator to use.
+        Returns:
+        ----
+        none
         """
         self.trsf_manip = []
         self.manipulator = manipulator
         self.manip_moved = False
 
-    def mousePressEvent(self, event: Any) -> None:
-        """
-        Called when a mouse button is pressed.
-        """
+    def mousePressEvent(self, event):
         self.setFocus()
         ev = event.pos()
         self.dragStartPosX = ev.x()
@@ -403,10 +334,7 @@ class qtViewer3dWithManipulator(qtViewer3d):
         else:
             self._display.StartRotation(self.dragStartPosX, self.dragStartPosY)
 
-    def mouseMoveEvent(self, evt: Any) -> None:
-        """
-        Called when the mouse is moved.
-        """
+    def mouseMoveEvent(self, evt):
         pt = evt.pos()
         buttons = int(evt.buttons())
         modifiers = evt.modifiers()
@@ -462,19 +390,20 @@ class qtViewer3dWithManipulator(qtViewer3d):
             self._display.MoveTo(pt.x(), pt.y())
             self.cursor = "arrow"
 
-    def get_trsf_from_manip(self) -> gp_Trsf:
-        """
-        Returns the transformation from the manipulator.
+    def get_trsf_from_manip(self):
+        r"""
+        Get the transformations done with the manipulator
+
+        Returns:
+        ----
+        gp_Trsf
         """
         trsf = gp_Trsf()
         for t in self.trsf_manip:
             trsf.Multiply(t)
         return trsf
 
-    def mouseReleaseEvent(self, event: Any) -> None:
-        """
-        Called when a mouse button is released.
-        """
+    def mouseReleaseEvent(self, event):
         pt = event.pos()
         modifiers = event.modifiers()
         if event.button() == QtCore.Qt.MouseButton.LeftButton:

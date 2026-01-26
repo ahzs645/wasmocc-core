@@ -1,0 +1,44 @@
+{
+  "name": "occt-wasm",
+  "version": "7.9.0",
+  "description": "OpenCASCADE CAD kernel compiled to WebAssembly",
+  "main": "dist/occt.js",
+  "types": "dist/occt.d.ts",
+  "files": [
+    "dist/occt.js",
+    "dist/occt.wasm",
+    "dist/occt.d.ts"
+  ],
+  "scripts": {
+    "build": "depot build -t occt-wasm --output type=local,dest=./dist .",
+    "build:docker": "docker build -t occt-wasm . && docker run --rm -v $(pwd)/dist:/output occt-wasm",
+    "serve": "npx serve example"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/user/occt-wasm"
+  },
+  "keywords": [
+    "cad",
+    "opencascade",
+    "occt",
+    "wasm",
+    "webassembly",
+    "3d",
+    "geometry",
+    "modeling",
+    "brep",
+    "boolean"
+  ],
+  "author": "",
+  "license": "LGPL-3.0",
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "exports": {
+    ".": {
+      "import": "./dist/occt.js",
+      "types": "./dist/occt.d.ts"
+    }
+  }
+}

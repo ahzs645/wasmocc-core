@@ -41,7 +41,7 @@ Standard_CString parameter transformation
     $1 = PyUnicode_Check($input) ? 1 : 0;
 }
 %typemap(out) Standard_CString {
-    $result = PyUnicode_FromString($1);
+    $result = PyString_FromString($1);
 }
 
 /*
@@ -72,15 +72,31 @@ TCollection_AsciiString parameter transformation
     $1 = PyUnicode_Check($input) ? 1 : 0;
 }
 %typemap(out) TCollection_AsciiString {
-    $result = PyUnicode_FromString($1.ToCString());
+    $result = PyString_FromString($1.ToCString());
 }
 
 /*
 TCollection_HAsciiString output by ref parameter transformation
 */
 %typemap(argout) opencascade::handle<TCollection_HAsciiString> &OutValue {
-    PyObject *o = PyUnicode_FromString((*$1)->ToCString());
-    $result = SWIG_AppendOutput($result, o);
+    PyObject *o, *o2, *o3;
+    opencascade::handle<TCollection_HAsciiString> thas = new TCollection_HAsciiString(*$1);
+    o = PyString_FromString(thas->ToCString());
+    if ((!$result) || ($result == Py_None)) {
+        $result = o;
+    } else {
+        if (!PyTuple_Check($result)) {
+            PyObject *o2 = $result;
+            $result = PyTuple_New(1);
+            PyTuple_SetItem($result,0,o2);
+        }
+        o3 = PyTuple_New(1);
+        PyTuple_SetItem(o3,0,o);
+        o2 = $result;
+        $result = PySequence_Concat(o2,o3);
+        Py_DECREF(o2);
+        Py_DECREF(o3);
+    }
 }
 
 %typemap(in,numinputs=0) opencascade::handle<TCollection_HAsciiString>  &OutValue(opencascade::handle<TCollection_HAsciiString>  temp) {
@@ -91,8 +107,23 @@ TCollection_HAsciiString output by ref parameter transformation
 Standard_ShortReal & function transformation
 */
 %typemap(argout) Standard_ShortReal &OutValue {
-    PyObject *o = PyFloat_FromDouble(*$1);
-    $result = SWIG_AppendOutput($result, o);
+    PyObject *o, *o2, *o3;
+    o = PyFloat_FromDouble(*$1);
+    if ((!$result) || ($result == Py_None)) {
+        $result = o;
+    } else {
+        if (!PyTuple_Check($result)) {
+            PyObject *o2 = $result;
+            $result = PyTuple_New(1);
+            PyTuple_SetItem($result,0,o2);
+        }
+        o3 = PyTuple_New(1);
+        PyTuple_SetItem(o3,0,o);
+        o2 = $result;
+        $result = PySequence_Concat(o2,o3);
+        Py_DECREF(o2);
+        Py_DECREF(o3);
+    }
 }
 
 %typemap(in,numinputs=0) Standard_ShortReal &OutValue(Standard_ShortReal temp) {
@@ -103,8 +134,23 @@ Standard_ShortReal & function transformation
 Standard_Real & function transformation
 */
 %typemap(argout) Standard_Real &OutValue {
-    PyObject *o = PyFloat_FromDouble(*$1);
-    $result = SWIG_AppendOutput($result, o);
+    PyObject *o, *o2, *o3;
+    o = PyFloat_FromDouble(*$1);
+    if ((!$result) || ($result == Py_None)) {
+        $result = o;
+    } else {
+        if (!PyTuple_Check($result)) {
+            PyObject *o2 = $result;
+            $result = PyTuple_New(1);
+            PyTuple_SetItem($result,0,o2);
+        }
+        o3 = PyTuple_New(1);
+        PyTuple_SetItem(o3,0,o);
+        o2 = $result;
+        $result = PySequence_Concat(o2,o3);
+        Py_DECREF(o2);
+        Py_DECREF(o3);
+    }
 }
 
 %typemap(in,numinputs=0) Standard_Real &OutValue(Standard_Real temp) {
@@ -115,8 +161,23 @@ Standard_Real & function transformation
 Standard_Integer & function transformation
 */
 %typemap(argout) Standard_Integer &OutValue {
-    PyObject *o = PyLong_FromLong(*$1);
-    $result = SWIG_AppendOutput($result, o);
+    PyObject *o, *o2, *o3;
+    o = PyInt_FromLong(*$1);
+    if ((!$result) || ($result == Py_None)) {
+        $result = o;
+    } else {
+        if (!PyTuple_Check($result)) {
+            PyObject *o2 = $result;
+            $result = PyTuple_New(1);
+            PyTuple_SetItem($result,0,o2);
+        }
+        o3 = PyTuple_New(1);
+        PyTuple_SetItem(o3,0,o);
+        o2 = $result;
+        $result = PySequence_Concat(o2,o3);
+        Py_DECREF(o2);
+        Py_DECREF(o3);
+    }
 }
 
 %typemap(in,numinputs=0) Standard_Integer &OutValue(Standard_Integer temp) {
@@ -127,8 +188,23 @@ Standard_Integer & function transformation
 Standard_Boolean & function transformation
 */
 %typemap(argout) Standard_Boolean &OutValue {
-    PyObject *o = PyBool_FromLong(*$1);
-    $result = SWIG_AppendOutput($result, o);
+    PyObject *o, *o2, *o3;
+    o = PyBool_FromLong(*$1);
+    if ((!$result) || ($result == Py_None)) {
+        $result = o;
+    } else {
+        if (!PyTuple_Check($result)) {
+            PyObject *o2 = $result;
+            $result = PyTuple_New(1);
+            PyTuple_SetItem($result,0,o2);
+        }
+        o3 = PyTuple_New(1);
+        PyTuple_SetItem(o3,0,o);
+        o2 = $result;
+        $result = PySequence_Concat(o2,o3);
+        Py_DECREF(o2);
+        Py_DECREF(o3);
+    }
 }
 
 %typemap(in,numinputs=0) Standard_Boolean &OutValue(Standard_Boolean temp) {
@@ -138,130 +214,80 @@ Standard_Boolean & function transformation
 %typemap(out) TopoDS_Shape {
     TopoDS_Shape* sh = &$1;
     if (!sh || sh->IsNull()) {
-        // Use $result instead of Py_RETURN_NONE to allow SWIG cleanup code to run
-        $result = Py_None;
-        Py_INCREF(Py_None);
+        Py_RETURN_NONE;
     }
-    else {
-        switch (sh->ShapeType())
-        {
-          case TopAbs_COMPOUND: {
-            TopoDS_Compound* ptr = new TopoDS_Compound(TopoDS::Compound(*sh));
-            $result = SWIG_NewPointerObj(ptr, SWIGTYPE_p_TopoDS_Compound, SWIG_POINTER_OWN |  0);
-            if (!$result) delete ptr;
-            break;
-          }
-          case TopAbs_COMPSOLID: {
-            TopoDS_CompSolid* ptr = new TopoDS_CompSolid(TopoDS::CompSolid(*sh));
-            $result = SWIG_NewPointerObj(ptr, SWIGTYPE_p_TopoDS_CompSolid, SWIG_POINTER_OWN |  0 );
-            if (!$result) delete ptr;
-            break;
-          }
-          case TopAbs_SOLID: {
-            TopoDS_Solid* ptr = new TopoDS_Solid(TopoDS::Solid(*sh));
-            $result = SWIG_NewPointerObj(ptr, SWIGTYPE_p_TopoDS_Solid, SWIG_POINTER_OWN |  0 );
-            if (!$result) delete ptr;
-            break;
-          }
-          case TopAbs_SHELL: {
-            TopoDS_Shell* ptr = new TopoDS_Shell(TopoDS::Shell(*sh));
-            $result = SWIG_NewPointerObj(ptr, SWIGTYPE_p_TopoDS_Shell, SWIG_POINTER_OWN |  0 );
-            if (!$result) delete ptr;
-            break;
-          }
-          case TopAbs_FACE: {
-            TopoDS_Face* ptr = new TopoDS_Face(TopoDS::Face(*sh));
-            $result = SWIG_NewPointerObj(ptr, SWIGTYPE_p_TopoDS_Face, SWIG_POINTER_OWN |  0 );
-            if (!$result) delete ptr;
-            break;
-          }
-          case TopAbs_WIRE: {
-            TopoDS_Wire* ptr = new TopoDS_Wire(TopoDS::Wire(*sh));
-            $result = SWIG_NewPointerObj(ptr, SWIGTYPE_p_TopoDS_Wire, SWIG_POINTER_OWN |  0 );
-            if (!$result) delete ptr;
-            break;
-          }
-          case TopAbs_EDGE: {
-            TopoDS_Edge* ptr = new TopoDS_Edge(TopoDS::Edge(*sh));
-            $result = SWIG_NewPointerObj(ptr, SWIGTYPE_p_TopoDS_Edge, SWIG_POINTER_OWN |  0 );
-            if (!$result) delete ptr;
-            break;
-          }
-          case TopAbs_VERTEX: {
-            TopoDS_Vertex* ptr = new TopoDS_Vertex(TopoDS::Vertex(*sh));
-            $result = SWIG_NewPointerObj(ptr, SWIGTYPE_p_TopoDS_Vertex, SWIG_POINTER_OWN |  0 );
-            if (!$result) delete ptr;
-            break;
-          }
-          default:
-            break;
-        }
+    PyObject *resultobj = nullptr;
+    TopAbs_ShapeEnum shape_type = sh->ShapeType();
+    switch (shape_type)
+    {
+      case TopAbs_COMPOUND:
+        resultobj = SWIG_NewPointerObj(new TopoDS_Compound(TopoDS::Compound(*sh)), SWIGTYPE_p_TopoDS_Compound, SWIG_POINTER_OWN |  0);
+        break;
+      case TopAbs_COMPSOLID:
+        resultobj = SWIG_NewPointerObj(new TopoDS_CompSolid(TopoDS::CompSolid(*sh)), SWIGTYPE_p_TopoDS_CompSolid, SWIG_POINTER_OWN |  0 );
+        break;
+      case TopAbs_SOLID:
+        resultobj = SWIG_NewPointerObj(new TopoDS_Solid(TopoDS::Solid(*sh)), SWIGTYPE_p_TopoDS_Solid, SWIG_POINTER_OWN |  0 );
+        break;
+      case TopAbs_SHELL:
+        resultobj = SWIG_NewPointerObj(new TopoDS_Shell(TopoDS::Shell(*sh)), SWIGTYPE_p_TopoDS_Shell, SWIG_POINTER_OWN |  0 );
+        break;
+      case TopAbs_FACE:
+        resultobj = SWIG_NewPointerObj(new TopoDS_Face(TopoDS::Face(*sh)), SWIGTYPE_p_TopoDS_Face, SWIG_POINTER_OWN |  0 );
+        break;
+      case TopAbs_WIRE:
+        resultobj = SWIG_NewPointerObj(new TopoDS_Wire(TopoDS::Wire(*sh)), SWIGTYPE_p_TopoDS_Wire, SWIG_POINTER_OWN |  0 );
+        break;
+      case TopAbs_EDGE:
+        resultobj = SWIG_NewPointerObj(new TopoDS_Edge(TopoDS::Edge(*sh)), SWIGTYPE_p_TopoDS_Edge, SWIG_POINTER_OWN |  0 );
+        break;
+      case TopAbs_VERTEX:
+        resultobj = SWIG_NewPointerObj(new TopoDS_Vertex(TopoDS::Vertex(*sh)), SWIGTYPE_p_TopoDS_Vertex, SWIG_POINTER_OWN |  0 );
+        break;
+      default:
+        break;
     }
+    return resultobj;
 }
 
 // Return TopoDS_Shapes by copy, as we could get lifetimes errors
 %typemap(out) const TopoDS_Shape& {
     TopoDS_Shape* sh = $1;
     if (!sh || sh->IsNull()) {
-        // Use $result instead of Py_RETURN_NONE to allow SWIG cleanup code to run
-        $result = Py_None;
-        Py_INCREF(Py_None);
+        Py_RETURN_NONE;
     }
-    else {
-        switch (sh->ShapeType())
-        {
-          case TopAbs_COMPOUND: {
-            TopoDS_Compound* ptr = new TopoDS_Compound(TopoDS::Compound(*sh));
-            $result = SWIG_NewPointerObj(ptr, SWIGTYPE_p_TopoDS_Compound, SWIG_POINTER_OWN |  0);
-            if (!$result) delete ptr;
-            break;
-          }
-          case TopAbs_COMPSOLID: {
-            TopoDS_CompSolid* ptr = new TopoDS_CompSolid(TopoDS::CompSolid(*sh));
-            $result = SWIG_NewPointerObj(ptr, SWIGTYPE_p_TopoDS_CompSolid, SWIG_POINTER_OWN |  0 );
-            if (!$result) delete ptr;
-            break;
-          }
-          case TopAbs_SOLID: {
-            TopoDS_Solid* ptr = new TopoDS_Solid(TopoDS::Solid(*sh));
-            $result = SWIG_NewPointerObj(ptr, SWIGTYPE_p_TopoDS_Solid, SWIG_POINTER_OWN |  0 );
-            if (!$result) delete ptr;
-            break;
-          }
-          case TopAbs_SHELL: {
-            TopoDS_Shell* ptr = new TopoDS_Shell(TopoDS::Shell(*sh));
-            $result = SWIG_NewPointerObj(ptr, SWIGTYPE_p_TopoDS_Shell, SWIG_POINTER_OWN |  0 );
-            if (!$result) delete ptr;
-            break;
-          }
-          case TopAbs_FACE: {
-            TopoDS_Face* ptr = new TopoDS_Face(TopoDS::Face(*sh));
-            $result = SWIG_NewPointerObj(ptr, SWIGTYPE_p_TopoDS_Face, SWIG_POINTER_OWN |  0 );
-            if (!$result) delete ptr;
-            break;
-          }
-          case TopAbs_WIRE: {
-            TopoDS_Wire* ptr = new TopoDS_Wire(TopoDS::Wire(*sh));
-            $result = SWIG_NewPointerObj(ptr, SWIGTYPE_p_TopoDS_Wire, SWIG_POINTER_OWN |  0 );
-            if (!$result) delete ptr;
-            break;
-          }
-          case TopAbs_EDGE: {
-            TopoDS_Edge* ptr = new TopoDS_Edge(TopoDS::Edge(*sh));
-            $result = SWIG_NewPointerObj(ptr, SWIGTYPE_p_TopoDS_Edge, SWIG_POINTER_OWN |  0 );
-            if (!$result) delete ptr;
-            break;
-          }
-          case TopAbs_VERTEX: {
-            TopoDS_Vertex* ptr = new TopoDS_Vertex(TopoDS::Vertex(*sh));
-            $result = SWIG_NewPointerObj(ptr, SWIGTYPE_p_TopoDS_Vertex, SWIG_POINTER_OWN |  0 );
-            if (!$result) delete ptr;
-            break;
-          }
-          default:
-            break;
-        }
+    PyObject *resultobj = nullptr;
+    TopAbs_ShapeEnum shape_type = sh->ShapeType();
+    switch (shape_type)
+    {
+      case TopAbs_COMPOUND:
+        resultobj = SWIG_NewPointerObj(new TopoDS_Compound(TopoDS::Compound(*sh)), SWIGTYPE_p_TopoDS_Compound, SWIG_POINTER_OWN |  0);
+        break;
+      case TopAbs_COMPSOLID:
+        resultobj = SWIG_NewPointerObj(new TopoDS_CompSolid(TopoDS::CompSolid(*sh)), SWIGTYPE_p_TopoDS_CompSolid, SWIG_POINTER_OWN |  0 );
+        break;
+      case TopAbs_SOLID:
+        resultobj = SWIG_NewPointerObj(new TopoDS_Solid(TopoDS::Solid(*sh)), SWIGTYPE_p_TopoDS_Solid, SWIG_POINTER_OWN |  0 );
+        break;
+      case TopAbs_SHELL:
+        resultobj = SWIG_NewPointerObj(new TopoDS_Shell(TopoDS::Shell(*sh)), SWIGTYPE_p_TopoDS_Shell, SWIG_POINTER_OWN |  0 );
+        break;
+      case TopAbs_FACE:
+        resultobj = SWIG_NewPointerObj(new TopoDS_Face(TopoDS::Face(*sh)), SWIGTYPE_p_TopoDS_Face, SWIG_POINTER_OWN |  0 );
+        break;
+      case TopAbs_WIRE:
+        resultobj = SWIG_NewPointerObj(new TopoDS_Wire(TopoDS::Wire(*sh)), SWIGTYPE_p_TopoDS_Wire, SWIG_POINTER_OWN |  0 );
+        break;
+      case TopAbs_EDGE:
+        resultobj = SWIG_NewPointerObj(new TopoDS_Edge(TopoDS::Edge(*sh)), SWIGTYPE_p_TopoDS_Edge, SWIG_POINTER_OWN |  0 );
+        break;
+      case TopAbs_VERTEX:
+        resultobj = SWIG_NewPointerObj(new TopoDS_Vertex(TopoDS::Vertex(*sh)), SWIGTYPE_p_TopoDS_Vertex, SWIG_POINTER_OWN |  0 );
+        break;
+      default:
+        break;
     }
+    return resultobj;
 }
 
 
@@ -272,7 +298,22 @@ Standard_Boolean & function transformation
 }
 
 %typemap(argout) TYPE &OutValue {
-    PyObject *o = PyLong_FromLong(static_cast<long>(*$1));
-    $result = SWIG_AppendOutput($result, o);
+    PyObject *o, *o2, *o3;
+    o = PyInt_FromLong(*$1);
+    if ((!$result) || ($result == Py_None)) {
+        $result = o;
+    } else {
+        if (!PyTuple_Check($result)) {
+            PyObject *o2 = $result;
+            $result = PyTuple_New(1);
+            PyTuple_SetItem($result,0,o2);
+        }
+        o3 = PyTuple_New(1);
+        PyTuple_SetItem(o3,0,o);
+        o2 = $result;
+        $result = PySequence_Concat(o2,o3);
+        Py_DECREF(o2);
+        Py_DECREF(o3);
+    }
 }
 %enddef 

@@ -1334,9 +1334,10 @@ No available documentation.
 }
 %pythoncode {
 def __ne__(self, right):
-    if not isinstance(right, TopoDS_Shape):
+    try:
+        return self.__ne_wrapper__(right)
+    except:
         return True
-    return self.__ne_wrapper__(right)
 }
 
 %extend{
@@ -1347,9 +1348,10 @@ def __ne__(self, right):
 }
 %pythoncode {
 def __eq__(self, right):
-    if not isinstance(right, TopoDS_Shape):
+    try:
+        return self.__eq_wrapper__(right)
+    except:
         return False
-    return self.__eq_wrapper__(right)
 }
 };
 

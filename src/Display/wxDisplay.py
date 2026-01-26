@@ -20,7 +20,6 @@
 from __future__ import print_function
 
 import time
-from typing import Any, Callable, Dict, Optional
 
 try:
     import wx
@@ -30,17 +29,7 @@ from OCC.Display import OCCViewer
 
 
 class wxBaseViewer(wx.Panel):
-    """
-    The base wx.Panel for an OCC viewer.
-    """
-
-    def __init__(self, parent: Optional[Any] = None) -> None:
-        """
-        Initializes the wxBaseViewer.
-
-        Args:
-            parent (wx.Window, optional): The parent window.
-        """
+    def __init__(self, parent=None):
         wx.Panel.__init__(self, parent)
         self.Bind(wx.EVT_SIZE, self.OnSize)
         self.Bind(wx.EVT_IDLE, self.OnIdle)
@@ -58,15 +47,21 @@ class wxBaseViewer(wx.Panel):
         self.Bind(wx.EVT_KEY_DOWN, self.OnKeyDown)
         self.Bind(wx.EVT_MOUSEWHEEL, self.OnWheelScroll)
 
-        self._display: Optional[OCCViewer.Viewer3d] = None
+        self._display = None
         self._inited = False
 
-    def GetWinId(self) -> int:
-        """
-        Returns the windows Id as an integer.
-
-        On Linux, the window must be displayed before GetHandle is called.
-        For that, we wait for a few milliseconds/seconds before calling InitDriver.
+    def GetWinId(self):
+        """Returns the windows Id as an integer.
+        issue with GetHandle on Linux for wx versions
+        >3 or 4. Window must be displayed before GetHandle is
+        called. For that, just wait for a few milliseconds/seconds
+        before calling InitDriver
+        a solution is given here
+        see https://github.com/cztomczak/cefpython/issues/349
+        but raises an issue with wxPython 4.x
+        finally, it seems that the sleep function does the job
+        reported as a pythonocc issue
+        https://github.com/tpaviot/pythonocc-core/476
         """
         timeout = 10  # 10 seconds
         win_id = self.GetHandle()
@@ -84,101 +79,52 @@ class wxBaseViewer(wx.Panel):
         # otherwise returns the window Id
         return win_id
 
-    def OnSize(self, event: Any) -> None:
-        """
-        Called when the widget is resized.
-        """
+    def OnSize(self, event):
         if self._inited:
             self._display.OnResize()
 
-    def OnIdle(self, event: Any) -> None:
-        """
-        Called when the application is idle.
-        """
+    def OnIdle(self, event):
         pass
 
-    def OnMove(self, event: Any) -> None:
-        """
-        Called when the widget is moved.
-        """
+    def OnMove(self, event):
         pass
 
-    def OnFocus(self, event: Any) -> None:
-        """
-        Called when the widget gains focus.
-        """
+    def OnFocus(self, event):
         pass
 
-    def OnLostFocus(self, event: Any) -> None:
-        """
-        Called when the widget loses focus.
-        """
+    def OnLostFocus(self, event):
         pass
 
-    def OnMaximize(self, event: Any) -> None:
-        """
-        Called when the widget is maximized.
-        """
+    def OnMaximize(self, event):
         pass
 
-    def OnLeftDown(self, event: Any) -> None:
-        """
-        Called when the left mouse button is pressed.
-        """
+    def OnLeftDown(self, event):
         pass
 
-    def OnRightDown(self, event: Any) -> None:
-        """
-        Called when the right mouse button is pressed.
-        """
+    def OnRightDown(self, event):
         pass
 
-    def OnMiddleDown(self, event: Any) -> None:
-        """
-        Called when the middle mouse button is pressed.
-        """
+    def OnMiddleDown(self, event):
         pass
 
-    def OnLeftUp(self, event: Any) -> None:
-        """
-        Called when the left mouse button is released.
-        """
+    def OnLeftUp(self, event):
         pass
 
-    def OnRightUp(self, event: Any) -> None:
-        """
-        Called when the right mouse button is released.
-        """
+    def OnRightUp(self, event):
         pass
 
-    def OnMiddleUp(self, event: Any) -> None:
-        """
-        Called when the middle mouse button is released.
-        """
+    def OnMiddleUp(self, event):
         pass
 
-    def OnMotion(self, event: Any) -> None:
-        """
-        Called when the mouse is moved.
-        """
+    def OnMotion(self, event):
         pass
 
-    def OnKeyDown(self, event: Any) -> None:
-        """
-        Called when a key is pressed.
-        """
+    def OnKeyDown(self, event):
         pass
 
 
 class wxViewer3d(wxBaseViewer):
-    """
-    A wx.Panel for an OCC viewer.
-    """
-
-    def __init__(self, *kargs: Any) -> None:
-        """
-        Initializes the wxViewer3d.
-        """
+    def __init__(self, *kargs):
         wxBaseViewer.__init__(self, *kargs)
 
         self._drawbox = False
@@ -190,13 +136,10 @@ class wxViewer3d(wxBaseViewer):
         self._rightisdown = False
         self._selection = None
         self._scrollwheel = False
-        self._key_map: Dict[int, Callable] = {}
+        self._key_map = {}
         self.dragStartPos = None
 
-    def InitDriver(self) -> None:
-        """
-        Initializes the driver.
-        """
+    def InitDriver(self):
         self._display = OCCViewer.Viewer3d()
         self._display.Create(window_handle=self.GetWinId(), parent=self)
 
@@ -206,11 +149,7 @@ class wxViewer3d(wxBaseViewer):
         # dict mapping keys to functions
         self._SetupKeyMap()
 
-    def _SetupKeyMap(self) -> None:
-        """
-        Sets up the key map.
-        """
-
+    def _SetupKeyMap(self):
         def set_shade_mode():
             self._display.DisableAntiAliasing()
             self._display.SetModeShaded()
@@ -225,10 +164,7 @@ class wxViewer3d(wxBaseViewer):
             306: lambda: print("Shift pressed"),
         }
 
-    def OnKeyDown(self, evt: Any) -> None:
-        """
-        Called when a key is pressed.
-        """
+    def OnKeyDown(self, evt):
         code = evt.GetKeyCode()
         try:
             self._key_map[code]()
@@ -236,82 +172,49 @@ class wxViewer3d(wxBaseViewer):
         except KeyError:
             print("Unrecognized key pressed %i" % code)
 
-    def OnMaximize(self, event: Any) -> None:
-        """
-        Called when the widget is maximized.
-        """
+    def OnMaximize(self, event):
         if self._inited:
             self._display.Repaint()
 
-    def OnMove(self, event: Any) -> None:
-        """
-        Called when the widget is moved.
-        """
+    def OnMove(self, event):
         if self._inited:
             self._display.Repaint()
 
-    def OnIdle(self, event: Any) -> None:
-        """
-        Called when the application is idle.
-        """
+    def OnIdle(self, event):
         if self._drawbox:
             pass
         elif self._inited:
             self._display.Repaint()
 
-    def Test(self) -> None:
-        """
-        Runs a test.
-        """
+    def Test(self):
         if self._inited:
             self._display.Test()
 
-    def OnFocus(self, event: Any) -> None:
-        """
-        Called when the widget gains focus.
-        """
+    def OnFocus(self, event):
         if self._inited:
             self._display.Repaint()
 
-    def OnLostFocus(self, event: Any) -> None:
-        """
-        Called when the widget loses focus.
-        """
+    def OnLostFocus(self, event):
         if self._inited:
             self._display.Repaint()
 
-    def OnPaint(self, event: Any) -> None:
-        """
-        Called when the widget is painted.
-        """
+    def OnPaint(self, event):
         if self._inited:
             self._display.Repaint()
 
-    def ZoomAll(self, evt: Any) -> None:
-        """
-        Zooms to fit all objects in the view.
-        """
+    def ZoomAll(self, evt):
         self._display.FitAll()
 
-    def Repaint(self, evt: Any) -> None:
-        """
-        Repaints the view.
-        """
+    def Repaint(self, evt):
         if self._inited:
             self._display.Repaint()
 
-    def OnLeftDown(self, evt: Any) -> None:
-        """
-        Called when the left mouse button is pressed.
-        """
+    def OnLeftDown(self, evt):
         self.SetFocus()
         self.dragStartPos = evt.GetPosition()
         self._display.StartRotation(self.dragStartPos.x, self.dragStartPos.y)
 
-    def OnLeftUp(self, evt: Any) -> None:
-        """
-        Called when the left mouse button is released.
-        """
+    def OnLeftUp(self, evt):
         pt = evt.GetPosition()
         if self._select_area:
             [Xmin, Ymin, dx, dy] = self._drawbox
@@ -320,48 +223,30 @@ class wxViewer3d(wxBaseViewer):
         else:
             self._display.Select(pt.x, pt.y)
 
-    def OnRightUp(self, evt: Any) -> None:
-        """
-        Called when the right mouse button is released.
-        """
+    def OnRightUp(self, evt):
         if self._zoom_area:
             [Xmin, Ymin, dx, dy] = self._drawbox
             self._display.ZoomArea(Xmin, Ymin, Xmin + dx, Ymin + dy)
             self._zoom_area = False
 
-    def OnMiddleUp(self, evt: Any) -> None:
-        """
-        Called when the middle mouse button is released.
-        """
+    def OnMiddleUp(self, evt):
         pass
 
-    def OnRightDown(self, evt: Any) -> None:
-        """
-        Called when the right mouse button is pressed.
-        """
+    def OnRightDown(self, evt):
         self.dragStartPos = evt.GetPosition()
         self._display.StartRotation(self.dragStartPos.x, self.dragStartPos.y)
 
-    def OnMiddleDown(self, evt: Any) -> None:
-        """
-        Called when the middle mouse button is pressed.
-        """
+    def OnMiddleDown(self, evt):
         self.dragStartPos = evt.GetPosition()
         self._display.StartRotation(self.dragStartPos.x, self.dragStartPos.y)
 
-    def OnWheelScroll(self, evt: Any) -> None:
-        """
-        Called when the mouse wheel is scrolled.
-        """
+    def OnWheelScroll(self, evt):
         # Zooming by wheel
         zoom_factor = 2.0 if evt.GetWheelRotation() > 0 else 0.5
         self._display.Repaint()
         self._display.ZoomFactor(zoom_factor)
 
-    def DrawBox(self, event: Any) -> None:
-        """
-        Draws a selection box.
-        """
+    def DrawBox(self, event):
         tolerance = 2
         pt = event.GetPosition()
         dx = pt.x - self.dragStartPos.x
@@ -379,10 +264,7 @@ class wxViewer3d(wxBaseViewer):
         dc.DrawRectangle(r)
         self._drawbox = [self.dragStartPos.x, self.dragStartPos.y, dx, dy]
 
-    def OnMotion(self, evt: Any) -> None:
-        """
-        Called when the mouse is moved.
-        """
+    def OnMotion(self, evt):
         pt = evt.GetPosition()
 
         # ROTATE
@@ -418,13 +300,9 @@ class wxViewer3d(wxBaseViewer):
             self._display.MoveTo(pt.x, pt.y)
 
 
-def TestWxDisplay() -> None:
-    """
-    A test function for the wxViewer3d.
-    """
-
+def TestWxDisplay():
     class AppFrame(wx.Frame):
-        def __init__(self, parent: Optional[Any]) -> None:
+        def __init__(self, parent):
             wx.Frame.__init__(
                 self,
                 parent,
@@ -435,7 +313,7 @@ def TestWxDisplay() -> None:
             )
             self.canva = wxViewer3d(self)
 
-        def runTests(self) -> None:
+        def runTests(self):
             self.canva._display.Test()
 
     app = wx.App(False)

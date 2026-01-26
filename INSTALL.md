@@ -90,7 +90,7 @@ Download and extract OpenCascade 7.9.0:
 ```bash
 wget https://github.com/Open-Cascade-SAS/OCCT/archive/refs/tags/V7_9_0.tar.gz
 tar -xvzf V7_9_0.tar.gz
-cd OCCT-7_9_0
+cd OCCT-7.9.0
 mkdir cmake-build
 cd cmake-build
 ```
@@ -140,12 +140,6 @@ Add OpenCascade libraries to your environment:
 ```bash
 echo 'export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/opt/occt790/lib' >> ~/.bashrc
 source ~/.bashrc
-```
-
-Note: if you're running a conda environment on a recent linux distribution, you migh have to
-
-```bash
-conda update -c conda-forge libstdcxx-ng libgcc-ng
 ```
 
 # Windows Build Guide

@@ -24,21 +24,12 @@ from typing import Any, Callable, List, Optional, Tuple
 
 from OCC import VERSION
 from OCC.Display.backend import get_qt_modules, load_backend
-from OCC.Display.OCCViewer import OffscreenRenderer, Viewer3d
+from OCC.Display.OCCViewer import OffscreenRenderer
 
 log = logging.getLogger(__name__)
 
 
 def check_callable(_callable: Callable) -> None:
-    """
-    Checks if the given object is callable.
-
-    Args:
-        _callable: The object to check.
-
-    Raises:
-        AssertionError: If the object is not callable.
-    """
     if not callable(_callable):
         raise AssertionError("The function supplied is not callable")
 
@@ -49,31 +40,21 @@ def init_display(
     display_triedron: Optional[bool] = True,
     background_gradient_color1: Optional[List[int]] = [206, 215, 222],
     background_gradient_color2: Optional[List[int]] = [128, 128, 128],
-) -> Tuple[Viewer3d, Callable, Callable, Callable]:
-    """
-    Initializes a GUI for the 3D viewer.
+):
+    """This function loads and initialize a GUI using either wx, pyqt5, pyqt6, pyside2 or pyside6.
+    If ever the environment variable PYTHONOCC_OFFSCREEN_RENDERER, then the GUI is simply
+    ignored and an offscreen renderer is returned.
+    init_display returns 4 objects :
+    * display : an instance of Viewer3d ;
+    * start_display : a function (the GUI mainloop) ;
+    * add_menu : a function that creates a menu in the GUI
+    * add_function_to_menu : adds a menu option
 
-    This function loads and initializes a GUI using either wx, pyqt5, pyqt6,
-    pyside2 or pyside6. If the environment variable
-    PYTHONOCC_OFFSCREEN_RENDERER is set to "1", the GUI is ignored and an
-    offscreen renderer is returned instead.
+    In case an offscreen renderer is returned, start_display and add_menu are ignored, i.e.
+    an empty function is returned (named do_nothing). add_function_to_menu just execute the
+    function taken as a parameter.
 
-    Args:
-        backend_str (str, optional): The backend to use. If not specified,
-            it will be automatically detected.
-        size (tuple, optional): The size of the window.
-        display_triedron (bool, optional): Whether to display the triedron.
-        background_gradient_color1 (list, optional): The first color of the
-            background gradient.
-        background_gradient_color2 (list, optional): The second color of the
-            background gradient.
-
-    Returns:
-        A tuple containing:
-        - display: An instance of Viewer3d.
-        - start_display: A function to start the GUI main loop.
-        - add_menu: A function to add a menu to the GUI.
-        - add_function_to_menu: A function to add a function to a menu.
+    Note : the offscreen renderer is used on the travis side.
     """
     if size is None:  # prevent size to being None (mypy)
         raise AssertionError("window size cannot be None")
@@ -82,11 +63,11 @@ def init_display(
         # create the offscreen renderer
         offscreen_renderer = OffscreenRenderer()
 
-        def do_nothing(*args: Any, **kwargs: Any) -> None:
+        def do_nothing(*kargs: Any, **kwargs: Any) -> None:
             """takes as many parameters as you want, and does nothing"""
             return None
 
-        def call_function(s: str, func: Callable) -> None:
+        def call_function(s, func: Callable) -> None:
             """A function that calls another function.
             Helpful to bypass add_function_to_menu. s should be a string
             """
@@ -141,7 +122,7 @@ def init_display(
         print("wxPython backend - ", wx.version())
 
         class AppFrame(wx.Frame):
-            def __init__(self, parent: Any) -> None:
+            def __init__(self, parent):
                 wx.Frame.__init__(
                     self,
                     parent,
@@ -180,10 +161,10 @@ def init_display(
         app.SetTopWindow(win)
         display = win.canva._display
 
-        def add_menu(*args: Any, **kwargs: Any) -> None:
+        def add_menu(*args, **kwargs) -> None:
             win.add_menu(*args, **kwargs)
 
-        def add_function_to_menu(*args: Any, **kwargs: Any) -> None:
+        def add_function_to_menu(*args, **kwargs) -> None:
             win.add_function_to_menu(*args, **kwargs)
 
         def start_display() -> None:
@@ -258,10 +239,10 @@ def init_display(
         win.canva.qApp = app
         display = win.canva._display
 
-        def add_menu(*args: Any, **kwargs: Any) -> None:
+        def add_menu(*args, **kwargs) -> None:
             win.add_menu(*args, **kwargs)
 
-        def add_function_to_menu(*args: Any, **kwargs: Any) -> None:
+        def add_function_to_menu(*args, **kwargs) -> None:
             win.add_function_to_menu(*args, **kwargs)
 
         def start_display() -> None:

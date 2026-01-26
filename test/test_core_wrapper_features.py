@@ -82,7 +82,7 @@ from OCC.Core.TopoDS import (
     TopoDS_Shape,
 )
 from OCC.Core.TColStd import TColStd_Array1OfReal, TColStd_Array1OfInteger
-from OCC.Core.TColgp import TColgp_Array1OfPnt, TColgp_HArray1OfPnt
+from OCC.Core.TColgp import TColgp_Array1OfPnt
 from OCC.Core.TDF import TDF_LabelSequence
 from OCC.Core.TopExp import TopExp_Explorer
 from OCC.Core.TopAbs import TopAbs_FACE, TopAbs_Orientation
@@ -99,9 +99,7 @@ from OCC.Core.BRepCheck import (
     BRepCheck_Multiple3DCurve,
     BRepCheck_EmptyWire,
 )
-from OCC.Core.Geom import Geom_Curve, Geom_Line, Geom_BSplineCurve, Geom_BoundedCurve
-from OCC.Core.GeomAPI import GeomAPI_Interpolate
-from OCC.Core.GeomLib import geomlib
+from OCC.Core.Geom import Geom_Curve, Geom_Line, Geom_BSplineCurve
 from OCC.Core.BRep import BRep_Tool
 from OCC.Core.HLRBRep import HLRBRep_Algo, HLRBRep_HLRToShape
 from OCC.Core.HLRAlgo import HLRAlgo_EdgeIterator, HLRAlgo_EdgeStatus, HLRAlgo_Projector
@@ -429,7 +427,7 @@ def test_Standard_Boolean_byref() -> None:
     """
     cs = ChFiDS_ChamfSpine()
     cs.SetDistAngle(1.0, 45)
-    assert cs.GetDistAngle() == [1.0, 45.0]
+    assert cs.GetDistAngle() == (1.0, 45.0)
 
 
 def test_pickle_topods_shape_to_from() -> None:
@@ -610,6 +608,26 @@ def test_default_constructor_DEFINE_STANDARD_ALLOC() -> None:
     assert isinstance(s, ShapeAnalysis_Curve)
 
 
+def test_handling_exceptions() -> None:
+    """asserts that handling of OCC exceptions is handled correctly caught
+    see issue #259 -- Standard errors like Standard_OutOfRange not caught
+    """
+    # Standard_OutOfRange
+    with pytest.raises(RuntimeError):
+        gp_Dir(0, 0, 1).Coord(-1)
+    # StdFail_NotDone
+    with pytest.raises(RuntimeError):
+        BRepBuilderAPI_MakeEdge(gp_Pnt(0, 0, 0), gp_Pnt(0, 0, 0)).Edge()
+    # Standard_DomainError
+    with pytest.raises(RuntimeError):
+        BRepPrimAPI_MakeBox(0, 0, 0).Shape()
+    # Standard_OutOfRange, related to specific issue in #778
+    # Note: the exception is raised if and only if OCCT is compiled
+    # using -D BUILD_RELEASE_DISABLE_EXCEPTIONS=OFF
+    with pytest.raises(RuntimeError):
+        BRepBuilderAPI_Sewing().FreeEdge(-1)
+
+
 def test_memory_handle_getobject() -> None:
     """
     See https://github.com/tpaviot/pythonocc-generator/pull/24
@@ -683,15 +701,6 @@ def test_return_enum() -> None:
         it.Next()
 
 
-def test_ncollection_list_iterator() -> None:
-    """Each NCollection_List wrapper comes with a generator implementing the related iterator"""
-    los1 = BRepCheck_ListOfStatus()
-    los1.Append(BRepCheck_Multiple3DCurve)
-    los1.Append(BRepCheck_EmptyWire)
-
-    assert list(los1) == [BRepCheck_Multiple3DCurve, BRepCheck_EmptyWire]
-
-
 def test_array_iterator() -> None:
     P0 = gp_Pnt(1, 2, 3)
     list_of_points = TColgp_Array1OfPnt(5, 8)
@@ -701,7 +710,7 @@ def test_array_iterator() -> None:
     list_of_points[1] = P0
 
     # then get item
-    assert list_of_points[1].Coord() == [1.0, 2.0, 3.0]
+    assert list_of_points[1].Coord() == (1.0, 2.0, 3.0)
     with pytest.raises(IndexError):
         list_of_points[4]
     # iterator creation
@@ -1041,7 +1050,7 @@ def test_Standard_ShortReal_and_Standard_Real_returned_by_reference():
     hlr_edg_it.InitVisible(hlralgo_edge_status)
 
     # visible should return both 4 floats and doubles
-    assert hlr_edg_it.Visible() == [start, tol_start, end, tol_end]
+    assert hlr_edg_it.Visible() == (start, tol_start, end, tol_end)
 
 
 def test_deprecated_static_functions():
@@ -1132,10 +1141,7 @@ def test_shape_analysis_free_bounds():
     edges.Append(e1)
     edges.Append(e2)
 
-    wires = TopTools_HSequenceOfShape()
-
-    result = ShapeAnalysis_FreeBounds.ConnectEdgesToWires(edges, 1.0e-7, False, wires)
-
+    result = ShapeAnalysis_FreeBounds.ConnectEdgesToWires(edges, 1.0e-7, False)
     assert result.Length() == 1
 
 
@@ -1227,28 +1233,3 @@ def test_topods_readfromstring_extension():
     # create a new shape each time
     for i in range(10):
         breptools.ReadFromString(string, topods_shape)
-
-
-def test_non_const_handle_reference():
-    points = TColgp_HArray1OfPnt(1, 3)
-    points.SetValue(1, gp_Pnt(0, 0, 0))
-    points.SetValue(2, gp_Pnt(1, 1, 0))
-    points.SetValue(3, gp_Pnt(2, 3, 4))
-    interpolator = GeomAPI_Interpolate(points, False, 1e-6)
-    interpolator.Perform()
-    curve_to_extend = interpolator.Curve()
-    # Display the curve
-    # display.DisplayShape(curve_to_extend, update=True)
-
-    # Extend the curve to another point
-    new_pnt = gp_Pnt(2.5, 6, -1)
-    # Display this new point
-
-    # Extend the curve
-    CONTINUITY = 1  # degree of continuity 1, 2 or 3
-    AFTER = True  # insert the new point at the end of the curve
-    modified_curve = geomlib.ExtendCurveToPoint(
-        curve_to_extend, new_pnt, CONTINUITY, AFTER
-    )
-
-    assert isinstance(modified_curve, Geom_BoundedCurve)

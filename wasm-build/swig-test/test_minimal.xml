@@ -1,0 +1,1295 @@
+<?xml version="1.0" ?> 
+<top id="1" addr="0x6ac001900">
+    <attributelist id="2" addr="0x6ac001900">
+        <attribute name="name" value="test_minimal" id="3" addr="0x6ac01d7c0" />
+        <attribute name="module" value="test_minimal" id="4" addr="0x6ac018000" />
+        <attribute name="inputfile" value="test_minimal.i" id="5" addr="0x6ac01d7c0" />
+        <attribute name="infile" value="test_minimal.i" id="6" addr="0x6ac01d7c0" />
+        <attribute name="classes" value="0x6ac0142e0" id="7" addr="0x6ac0142e0" />
+        <attribute name="outfile_h" value="test_minimal_wrap.h" id="8" addr="0x6ac01d7c0" />
+        <attribute name="outfile" value="test_minimal_wrap.xml" id="9" addr="0x6ac01d7c0" />
+    </attributelist>
+
+    <include id="10" addr="0x6ac010b60">
+        <attributelist id="11" addr="0x6ac010b60">
+            <attribute name="name" value="/opt/homebrew/Cellar/swig/4.4.1/share/swig/4.4.1/swig.swg" id="12" addr="0x6ac01d7c0" />
+        </attributelist>
+
+        <include id="13" addr="0x6ac010bc0">
+            <attributelist id="14" addr="0x6ac010bc0">
+                <attribute name="name" value="/opt/homebrew/Cellar/swig/4.4.1/share/swig/4.4.1/swigwarnings.swg" id="15" addr="0x6ac01d7c0" />
+            </attributelist>
+
+            <include id="16" addr="0x6ac010c60">
+                <attributelist id="17" addr="0x6ac010c60">
+                    <attribute name="name" value="/opt/homebrew/Cellar/swig/4.4.1/share/swig/4.4.1/swigwarn.swg" id="18" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </include>
+        </include>
+        <include id="19" addr="0x6ac010d60">
+            <attributelist id="20" addr="0x6ac010d60">
+                <attribute name="name" value="/opt/homebrew/Cellar/swig/4.4.1/share/swig/4.4.1/swigfragments.swg" id="21" addr="0x6ac01d7c0" />
+            </attributelist>
+
+            <fragment id="22" addr="0x6ac010ea0">
+                <attributelist id="23" addr="0x6ac010ea0">
+                    <attribute name="section" value="header" id="24" addr="0x6ac01d7c0" />
+                    <attribute name="code" value="&#10;#include &lt;errno.h>&#10;" id="25" addr="0x6ac01d7c0" />
+                    <attribute name="value" value="&lt;errno.h>" id="26" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </fragment>
+            <fragment id="27" addr="0x6ac011040">
+                <attributelist id="28" addr="0x6ac011040">
+                    <attribute name="section" value="header" id="29" addr="0x6ac01d7c0" />
+                    <attribute name="code" value="&#10;#include &lt;float.h>&#10;" id="30" addr="0x6ac01d7c0" />
+                    <attribute name="value" value="&lt;float.h>" id="31" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </fragment>
+            <fragment id="32" addr="0x6ac011180">
+                <attributelist id="33" addr="0x6ac011180">
+                    <attribute name="section" value="header" id="34" addr="0x6ac01d7c0" />
+                    <attribute name="code" value="&#10;#include &lt;limits.h>&#10;#if !defined(SWIG_NO_LLONG_MAX)&#10;# if !defined(LLONG_MAX) &amp;&amp; defined(__GNUC__) &amp;&amp; defined (__LONG_LONG_MAX__)&#10;#   define LLONG_MAX __LONG_LONG_MAX__&#10;#   define LLONG_MIN (-LLONG_MAX - 1LL)&#10;#   define ULLONG_MAX (LLONG_MAX * 2ULL + 1ULL)&#10;# endif&#10;#endif&#10;" id="35" addr="0x6ac01d7c0" />
+                    <attribute name="value" value="&lt;limits.h>" id="36" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </fragment>
+            <fragment id="37" addr="0x6ac0112a0">
+                <attributelist id="38" addr="0x6ac0112a0">
+                    <attribute name="section" value="header" id="39" addr="0x6ac01d7c0" />
+                    <attribute name="code" value="&#10;#include &lt;math.h>&#10;" id="40" addr="0x6ac01d7c0" />
+                    <attribute name="value" value="&lt;math.h>" id="41" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </fragment>
+            <fragment id="42" addr="0x6ac0113c0">
+                <attributelist id="43" addr="0x6ac0113c0">
+                    <attribute name="section" value="header" id="44" addr="0x6ac01d7c0" />
+                    <attribute name="code" value="&#10;#include &lt;string.h>&#10;" id="45" addr="0x6ac01d7c0" />
+                    <attribute name="value" value="&lt;string.h>" id="46" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </fragment>
+            <fragment id="47" addr="0x6ac0114e0">
+                <attributelist id="48" addr="0x6ac0114e0">
+                    <attribute name="section" value="header" id="49" addr="0x6ac01d7c0" />
+                    <attribute name="code" value="&#10;#include &lt;stddef.h>&#10;" id="50" addr="0x6ac01d7c0" />
+                    <attribute name="value" value="&lt;stddef.h>" id="51" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </fragment>
+            <fragment id="52" addr="0x6ac011600">
+                <attributelist id="53" addr="0x6ac011600">
+                    <attribute name="section" value="header" id="54" addr="0x6ac01d7c0" />
+                    <attribute name="code" value="&#10;#include &lt;stdio.h>&#10;#if (defined(_MSC_VER) &amp;&amp; (_MSC_VER &lt; 1900)) || defined(__BORLANDC__) || defined(_WATCOM)&#10;# ifndef snprintf&#10;#  define snprintf _snprintf&#10;# endif&#10;#endif&#10;" id="55" addr="0x6ac01d7c0" />
+                    <attribute name="value" value="&lt;stdio.h>" id="56" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </fragment>
+            <fragment id="57" addr="0x6ac011720">
+                <attributelist id="58" addr="0x6ac011720">
+                    <attribute name="section" value="header" id="59" addr="0x6ac01d7c0" />
+                    <attribute name="code" value="&#10;#include &lt;stdlib.h>&#10;#ifdef _MSC_VER&#10;# ifndef strtoull&#10;#  define strtoull _strtoui64&#10;# endif&#10;# ifndef strtoll&#10;#  define strtoll _strtoi64&#10;# endif&#10;#endif&#10;" id="60" addr="0x6ac01d7c0" />
+                    <attribute name="value" value="&lt;stdlib.h>" id="61" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </fragment>
+            <fragment id="62" addr="0x6ac011840">
+                <attributelist id="63" addr="0x6ac011840">
+                    <attribute name="section" value="header" id="64" addr="0x6ac01d7c0" />
+                    <attribute name="code" value="&#10;#include &lt;wchar.h>&#10;#include &lt;limits.h>&#10;#ifndef WCHAR_MIN&#10;#  define WCHAR_MIN 0&#10;#endif&#10;#ifndef WCHAR_MAX&#10;#  define WCHAR_MAX 65535&#10;#endif&#10;" id="65" addr="0x6ac01d7c0" />
+                    <attribute name="value" value="&lt;wchar.h>" id="66" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </fragment>
+            <fragment id="67" addr="0x6ac011960">
+                <attributelist id="68" addr="0x6ac011960">
+                    <attribute name="section" value="header" id="69" addr="0x6ac01d7c0" />
+                    <attribute name="code" value="&#10;#include &lt;algorithm>&#10;" id="70" addr="0x6ac01d7c0" />
+                    <attribute name="value" value="&lt;algorithm>" id="71" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </fragment>
+            <fragment id="72" addr="0x6ac011a80">
+                <attributelist id="73" addr="0x6ac011a80">
+                    <attribute name="section" value="header" id="74" addr="0x6ac01d7c0" />
+                    <attribute name="code" value="&#10;#include &lt;memory>&#10;" id="75" addr="0x6ac01d7c0" />
+                    <attribute name="value" value="&lt;memory>" id="76" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </fragment>
+            <fragment id="77" addr="0x6ac011ba0">
+                <attributelist id="78" addr="0x6ac011ba0">
+                    <attribute name="section" value="header" id="79" addr="0x6ac01d7c0" />
+                    <attribute name="code" value="&#10;#include &lt;stdexcept>&#10;" id="80" addr="0x6ac01d7c0" />
+                    <attribute name="value" value="&lt;stdexcept>" id="81" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </fragment>
+            <fragment id="82" addr="0x6ac011cc0">
+                <attributelist id="83" addr="0x6ac011cc0">
+                    <attribute name="section" value="header" id="84" addr="0x6ac01d7c0" />
+                    <attribute name="code" value="&#10;#include &lt;string>&#10;" id="85" addr="0x6ac01d7c0" />
+                    <attribute name="value" value="&lt;string>" id="86" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </fragment>
+            <fragment id="87" addr="0x6ac011de0">
+                <attributelist id="88" addr="0x6ac011de0">
+                    <attribute name="section" value="header" id="89" addr="0x6ac01d7c0" />
+                    <attribute name="code" value="&#10;#include &lt;string_view>&#10;" id="90" addr="0x6ac01d7c0" />
+                    <attribute name="value" value="&lt;string_view>" id="91" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </fragment>
+            <fragment id="92" addr="0x6ac011f00">
+                <attributelist id="93" addr="0x6ac011f00">
+                    <attribute name="section" value="header" id="94" addr="0x6ac01d7c0" />
+                    <attribute name="code" value="&#10;#include &lt;type_traits>&#10;" id="95" addr="0x6ac01d7c0" />
+                    <attribute name="value" value="&lt;type_traits>" id="96" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </fragment>
+            <fragment id="97" addr="0x6ac012020">
+                <attributelist id="98" addr="0x6ac012020">
+                    <attribute name="section" value="header" id="99" addr="0x6ac01d7c0" />
+                    <attribute name="code" value="&#10;#include &lt;iostream>&#10;" id="100" addr="0x6ac01d7c0" />
+                    <attribute name="value" value="&lt;iostream>" id="101" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </fragment>
+            <fragment id="102" addr="0x6ac0121a0">
+                <attributelist id="103" addr="0x6ac0121a0">
+                    <attribute name="section" value="header" id="104" addr="0x6ac01d7c0" />
+                    <attribute name="code" value="&#10;#if !defined(SWIG_NO_WORDSIZE32_CHECK)&#10;#if (__WORDSIZE == 64) || (LONG_MAX != INT_MAX)&#10;# error &quot;SWIG generated code is invalid on this 64-bit architecture, please regenerate without defining SWIGWORDSIZE32 or define SWIGWORDSIZE64&quot;&#10;#endif&#10;#endif&#10;" id="105" addr="0x6ac01d7c0" />
+                    <attribute name="value" value="long_check_wordsize32" id="106" addr="0x6ac01d7c0" />
+                    <kwargs id="107" addr="0x6ac012140">
+                        <attributelist id="108" addr="0x6ac012140">
+                            <attribute name="name" value="fragment" id="109" addr="0x6ac01d7c0" />
+                            <attribute name="value" value="&lt;limits.h>" id="110" addr="0x6ac01d7c0" />
+                        </attributelist>
+                        <kwargssitem id="111" addr="0x6ac012160">
+                            <attributelist id="112" addr="0x6ac012160">
+                            </attributelist>
+                        </kwargssitem>
+                        <kwargssitem id="113" addr="0x6ac012120">
+                            <attributelist id="114" addr="0x6ac012120">
+                            </attributelist>
+                        </kwargssitem>
+                    </kwargs>
+                </attributelist>
+             
+            </fragment>
+            <fragment id="115" addr="0x6ac012320">
+                <attributelist id="116" addr="0x6ac012320">
+                    <attribute name="section" value="header" id="117" addr="0x6ac01d7c0" />
+                    <attribute name="code" value="&#10;#if !defined(SWIG_NO_WORDSIZE64_CHECK)&#10;#if (__WORDSIZE == 32) || (LONG_MAX == INT_MAX)&#10;# error &quot;SWIG generated code is invalid on this 32-bit architecture, please regenerate without defining SWIGWORDSIZE64 or define SWIGWORDSIZE32&quot;&#10;#endif&#10;#endif&#10;" id="118" addr="0x6ac01d7c0" />
+                    <attribute name="value" value="long_check_wordsize64" id="119" addr="0x6ac01d7c0" />
+                    <kwargs id="120" addr="0x6ac0122c0">
+                        <attributelist id="121" addr="0x6ac0122c0">
+                            <attribute name="name" value="fragment" id="122" addr="0x6ac01d7c0" />
+                            <attribute name="value" value="&lt;limits.h>" id="123" addr="0x6ac01d7c0" />
+                        </attributelist>
+                        <kwargssitem id="124" addr="0x6ac0122e0">
+                            <attributelist id="125" addr="0x6ac0122e0">
+                            </attributelist>
+                        </kwargssitem>
+                        <kwargssitem id="126" addr="0x6ac0122a0">
+                            <attributelist id="127" addr="0x6ac0122a0">
+                            </attributelist>
+                        </kwargssitem>
+                    </kwargs>
+                </attributelist>
+             
+            </fragment>
+            <fragment id="128" addr="0x6ac012480">
+                <attributelist id="129" addr="0x6ac012480">
+                    <attribute name="section" value="header" id="130" addr="0x6ac01d7c0" />
+                    <attribute name="code" value="" id="131" addr="0x6ac01d7c0" />
+                    <attribute name="value" value="long_check_wordsize" id="132" addr="0x6ac01d7c0" />
+                    <kwargs id="133" addr="0x6ac012440">
+                        <attributelist id="134" addr="0x6ac012440">
+                            <attribute name="name" value="fragment" id="135" addr="0x6ac01d7c0" />
+                            <attribute name="value" value="long_check_wordsize32" id="136" addr="0x6ac01d7c0" />
+                        </attributelist>
+                        <kwargssitem id="137" addr="0x6ac012460">
+                            <attributelist id="138" addr="0x6ac012460">
+                            </attributelist>
+                        </kwargssitem>
+                        <kwargssitem id="139" addr="0x6ac012420">
+                            <attributelist id="140" addr="0x6ac012420">
+                            </attributelist>
+                        </kwargssitem>
+                    </kwargs>
+                </attributelist>
+             
+            </fragment>
+        </include>
+        <namespace id="141" addr="0x6ac013cc0">
+            <attributelist id="142" addr="0x6ac013cc0">
+                <attribute name="name" value="std" id="143" addr="0x6ac01d7c0" />
+                <attribute name="typescope" value="0x6ac01bc60" id="144" addr="0x6ac01bc60" />
+                <attribute name="symtab" value="0x6ac013d80" id="145" addr="0x6ac013d80" />
+                <attribute name="sym_name" value="std" id="146" addr="0x6ac01d7c0" />
+                <attribute name="sym_overname" value="__SWIG_0" id="147" addr="0x6ac01d7c0" />
+                <attribute name="sym_symtab" value="0x6ac0009c0" id="148" addr="0x6ac0009c0" />
+            </attributelist>
+
+            <template id="149" addr="0x6ac013fa0">
+                <attributelist id="150" addr="0x6ac013fa0">
+                    <attribute name="kind" value="class" id="151" addr="0x6ac01d7c0" />
+                    <templateparms id="152" addr="0x6ac013ec0">
+                        <parm id="153">
+                            <attributelist id="154" addr="0x6ac013ec0">
+                                <attribute name="type" value="typename" id="155" addr="0x6ac01d7c0" />
+                                <attribute name="name" value="T" id="156" addr="0x6ac01d7c0" />
+                            </attributelist>
+                        </parm>
+                    </templateparms>
+                    <attribute name="sym_name" value="initializer_list" id="157" addr="0x6ac01d7c0" />
+                    <attribute name="sym_typename" value="1" id="158" addr="0x6ac01d7c0" />
+                    <attribute name="sym_overname" value="__SWIG_0" id="159" addr="0x6ac01d7c0" />
+                    <attribute name="templatetype" value="class" id="160" addr="0x6ac01d7c0" />
+                    <attribute name="allows_typedef" value="1" id="161" addr="0x6ac01d7c0" />
+                    <attribute name="sym_symtab" value="0x6ac013d80" id="162" addr="0x6ac013d80" />
+                    <attribute name="symtab" value="0x6ac0141a0" id="163" addr="0x6ac0141a0" />
+                    <attribute name="name" value="initializer_list" id="164" addr="0x6ac01d7c0" />
+                </attributelist>
+
+                <access id="165" addr="0x6ac014360">
+                    <attributelist id="166" addr="0x6ac014360">
+                        <attribute name="kind" value="public" id="167" addr="0x6ac01d7c0" />
+                    </attributelist>
+                 
+                </access>
+            </template>
+            <typemap id="168" addr="0x6ac0149c0">
+                <attributelist id="169" addr="0x6ac0149c0">
+                    <attribute name="code" value="" id="170" addr="0x6ac01d7c0" />
+                    <attribute name="method" value="in" id="171" addr="0x6ac01d7c0" />
+                    <kwargs id="172" addr="0x6ac014880">
+                        <attributelist id="173" addr="0x6ac014880">
+                            <attribute name="name" value="warning" id="174" addr="0x6ac01d7c0" />
+                            <attribute name="value" value="476:Initialization using std::initializer_list." id="175" addr="0x6ac01d7c0" />
+                        </attributelist>
+                        <kwargssitem id="176" addr="0x6ac0148a0">
+                            <attributelist id="177" addr="0x6ac0148a0">
+                            </attributelist>
+                        </kwargssitem>
+                        <kwargssitem id="178" addr="0x6ac014860">
+                            <attributelist id="179" addr="0x6ac014860">
+                            </attributelist>
+                        </kwargssitem>
+                    </kwargs>
+                </attributelist>
+
+                <typemapitem id="180" addr="0x6ac014900">
+                    <attributelist id="181" addr="0x6ac014900">
+                        <parmlist id="182" addr="0x6ac014940">
+                            <parm id="183">
+                                <attributelist id="184" addr="0x6ac014940">
+                                    <attribute name="type" value="std::initializer_list&lt;(T)>" id="185" addr="0x6ac01d7c0" />
+                                </attributelist>
+                            </parm>
+                        </parmlist>
+                    </attributelist>
+                 
+                </typemapitem>
+            </typemap>
+            <typemap id="186" addr="0x6ac014cc0">
+                <attributelist id="187" addr="0x6ac014cc0">
+                    <attribute name="code" value="" id="188" addr="0x6ac01d7c0" />
+                    <attribute name="method" value="typecheck" id="189" addr="0x6ac01d7c0" />
+                    <kwargs id="190" addr="0x6ac014ae0">
+                        <attributelist id="191" addr="0x6ac014ae0">
+                            <attribute name="name" value="precedence" id="192" addr="0x6ac01d7c0" />
+                            <attribute name="value" value="0" id="193" addr="0x6ac01d7c0" />
+                        </attributelist>
+                        <kwargssitem id="194" addr="0x6ac014b00">
+                            <attributelist id="195" addr="0x6ac014b00">
+                            </attributelist>
+                        </kwargssitem>
+                        <kwargssitem id="196" addr="0x6ac014aa0">
+                            <attributelist id="197" addr="0x6ac014aa0">
+                            </attributelist>
+                        </kwargssitem>
+                    </kwargs>
+                </attributelist>
+
+                <typemapitem id="198" addr="0x6ac014c20">
+                    <attributelist id="199" addr="0x6ac014c20">
+                        <parmlist id="200" addr="0x6ac014c60">
+                            <parm id="201">
+                                <attributelist id="202" addr="0x6ac014c60">
+                                    <attribute name="type" value="std::initializer_list&lt;(T)>" id="203" addr="0x6ac01d7c0" />
+                                </attributelist>
+                            </parm>
+                        </parmlist>
+                    </attributelist>
+                 
+                </typemapitem>
+            </typemap>
+        </namespace>
+        <typemap id="204" addr="0x6ac014e80">
+            <attributelist id="205" addr="0x6ac014e80">
+                <attribute name="code" value="delete [] $1;" id="206" addr="0x6ac01d7c0" />
+                <attribute name="method" value="newfree" id="207" addr="0x6ac01d7c0" />
+            </attributelist>
+
+            <typemapitem id="208" addr="0x6ac014de0">
+                <attributelist id="209" addr="0x6ac014de0">
+                    <parmlist id="210" addr="0x6ac014e20">
+                        <parm id="211">
+                            <attributelist id="212" addr="0x6ac014e20">
+                                <attribute name="type" value="p.char" id="213" addr="0x6ac01d7c0" />
+                            </attributelist>
+                        </parm>
+                    </parmlist>
+                </attributelist>
+             
+            </typemapitem>
+        </typemap>
+        <typemap id="214" addr="0x6ac015240">
+            <attributelist id="215" addr="0x6ac015240">
+                <attribute name="code" value="{&#10;  delete [] $1;&#10;  if ($input) {&#10;     $1 = ($1_type) (new char[strlen((const char *)$input)+1]);&#10;     strcpy((char *)$1, (const char *)$input);&#10;  } else {&#10;     $1 = 0;&#10;  }&#10;}" id="216" addr="0x6ac01d7c0" />
+                <attribute name="method" value="memberin" id="217" addr="0x6ac01d7c0" />
+                <kwargs id="218" addr="0x6ac014f60">
+                    <attributelist id="219" addr="0x6ac014f60">
+                        <attribute name="name" value="fragment" id="220" addr="0x6ac01d7c0" />
+                        <attribute name="value" value="&lt;string.h>" id="221" addr="0x6ac01d7c0" />
+                    </attributelist>
+                    <kwargssitem id="222" addr="0x6ac014f80">
+                        <attributelist id="223" addr="0x6ac014f80">
+                        </attributelist>
+                    </kwargssitem>
+                    <kwargssitem id="224" addr="0x6ac014f40">
+                        <attributelist id="225" addr="0x6ac014f40">
+                        </attributelist>
+                    </kwargssitem>
+                </kwargs>
+            </attributelist>
+
+            <typemapitem id="226" addr="0x6ac015000">
+                <attributelist id="227" addr="0x6ac015000">
+                    <parmlist id="228" addr="0x6ac015040">
+                        <parm id="229">
+                            <attributelist id="230" addr="0x6ac015040">
+                                <attribute name="type" value="p.char" id="231" addr="0x6ac01d7c0" />
+                            </attributelist>
+                        </parm>
+                    </parmlist>
+                </attributelist>
+             
+            </typemapitem>
+        </typemap>
+        <typemap id="232" addr="0x6ac015660">
+            <attributelist id="233" addr="0x6ac015660">
+                <attribute name="code" value="{&#10;  if ($input) {&#10;     $1 = ($1_type) (new char[strlen((const char *)$input)+1]);&#10;     strcpy((char *)$1, (const char *)$input);&#10;  } else {&#10;     $1 = 0;&#10;  }&#10;}" id="234" addr="0x6ac01d7c0" />
+                <attribute name="method" value="memberin" id="235" addr="0x6ac01d7c0" />
+                <kwargs id="236" addr="0x6ac015320">
+                    <attributelist id="237" addr="0x6ac015320">
+                        <attribute name="name" value="warning" id="238" addr="0x6ac01d7c0" />
+                        <attribute name="value" value="451:Setting a const char * variable may leak memory." id="239" addr="0x6ac01d7c0" />
+                    </attributelist>
+                    <kwargssitem id="240" addr="0x6ac015340">
+                        <attributelist id="241" addr="0x6ac015340">
+                        </attributelist>
+                    </kwargssitem>
+                    <kwargssitem id="242" addr="0x6ac015380">
+                        <attributelist id="243" addr="0x6ac015380">
+                            <attribute name="name" value="fragment" id="244" addr="0x6ac01d7c0" />
+                            <attribute name="value" value="&lt;string.h>" id="245" addr="0x6ac01d7c0" />
+                        </attributelist>
+                    </kwargssitem>
+                    <kwargssitem id="246" addr="0x6ac015300">
+                        <attributelist id="247" addr="0x6ac015300">
+                        </attributelist>
+                    </kwargssitem>
+                </kwargs>
+            </attributelist>
+
+            <typemapitem id="248" addr="0x6ac015440">
+                <attributelist id="249" addr="0x6ac015440">
+                    <parmlist id="250" addr="0x6ac015480">
+                        <parm id="251">
+                            <attributelist id="252" addr="0x6ac015480">
+                                <attribute name="type" value="p.q(const).char" id="253" addr="0x6ac01d7c0" />
+                            </attributelist>
+                        </parm>
+                    </parmlist>
+                </attributelist>
+             
+            </typemapitem>
+        </typemap>
+        <typemap id="254" addr="0x6ac015a20">
+            <attributelist id="255" addr="0x6ac015a20">
+                <attribute name="code" value="{&#10;  delete [] $1;&#10;  if ($input) {&#10;     $1 = ($1_type) (new char[strlen((const char *)$input)+1]);&#10;     strcpy((char *)$1, (const char *)$input);&#10;  } else {&#10;     $1 = 0;&#10;  }&#10;}" id="256" addr="0x6ac01d7c0" />
+                <attribute name="method" value="globalin" id="257" addr="0x6ac01d7c0" />
+                <kwargs id="258" addr="0x6ac015740">
+                    <attributelist id="259" addr="0x6ac015740">
+                        <attribute name="name" value="fragment" id="260" addr="0x6ac01d7c0" />
+                        <attribute name="value" value="&lt;string.h>" id="261" addr="0x6ac01d7c0" />
+                    </attributelist>
+                    <kwargssitem id="262" addr="0x6ac015760">
+                        <attributelist id="263" addr="0x6ac015760">
+                        </attributelist>
+                    </kwargssitem>
+                    <kwargssitem id="264" addr="0x6ac015720">
+                        <attributelist id="265" addr="0x6ac015720">
+                        </attributelist>
+                    </kwargssitem>
+                </kwargs>
+            </attributelist>
+
+            <typemapitem id="266" addr="0x6ac0157e0">
+                <attributelist id="267" addr="0x6ac0157e0">
+                    <parmlist id="268" addr="0x6ac015820">
+                        <parm id="269">
+                            <attributelist id="270" addr="0x6ac015820">
+                                <attribute name="type" value="p.char" id="271" addr="0x6ac01d7c0" />
+                            </attributelist>
+                        </parm>
+                    </parmlist>
+                </attributelist>
+             
+            </typemapitem>
+        </typemap>
+        <typemap id="272" addr="0x6ac015e40">
+            <attributelist id="273" addr="0x6ac015e40">
+                <attribute name="code" value="{&#10;  if ($input) {&#10;     $1 = ($1_type) (new char[strlen((const char *)$input)+1]);&#10;     strcpy((char *)$1, (const char *)$input);&#10;  } else {&#10;     $1 = 0;&#10;  }&#10;}" id="274" addr="0x6ac01d7c0" />
+                <attribute name="method" value="globalin" id="275" addr="0x6ac01d7c0" />
+                <kwargs id="276" addr="0x6ac015b00">
+                    <attributelist id="277" addr="0x6ac015b00">
+                        <attribute name="name" value="warning" id="278" addr="0x6ac01d7c0" />
+                        <attribute name="value" value="451:Setting a const char * variable may leak memory." id="279" addr="0x6ac01d7c0" />
+                    </attributelist>
+                    <kwargssitem id="280" addr="0x6ac015b20">
+                        <attributelist id="281" addr="0x6ac015b20">
+                        </attributelist>
+                    </kwargssitem>
+                    <kwargssitem id="282" addr="0x6ac015b60">
+                        <attributelist id="283" addr="0x6ac015b60">
+                            <attribute name="name" value="fragment" id="284" addr="0x6ac01d7c0" />
+                            <attribute name="value" value="&lt;string.h>" id="285" addr="0x6ac01d7c0" />
+                        </attributelist>
+                    </kwargssitem>
+                    <kwargssitem id="286" addr="0x6ac015ae0">
+                        <attributelist id="287" addr="0x6ac015ae0">
+                        </attributelist>
+                    </kwargssitem>
+                </kwargs>
+            </attributelist>
+
+            <typemapitem id="288" addr="0x6ac015c20">
+                <attributelist id="289" addr="0x6ac015c20">
+                    <parmlist id="290" addr="0x6ac015c60">
+                        <parm id="291">
+                            <attributelist id="292" addr="0x6ac015c60">
+                                <attribute name="type" value="p.q(const).char" id="293" addr="0x6ac01d7c0" />
+                            </attributelist>
+                        </parm>
+                    </parmlist>
+                </attributelist>
+             
+            </typemapitem>
+        </typemap>
+        <typemap id="294" addr="0x6ac0161a0">
+            <attributelist id="295" addr="0x6ac0161a0">
+                <attribute name="code" value="{&#10;  if($input) {&#10;    strncpy((char*)$1, (const char *)$input, $1_dim0-1);&#10;    $1[$1_dim0-1] = 0;&#10;  } else {&#10;    $1[0] = 0;&#10;  }&#10;}" id="296" addr="0x6ac01d7c0" />
+                <attribute name="method" value="memberin" id="297" addr="0x6ac01d7c0" />
+                <kwargs id="298" addr="0x6ac015f20">
+                    <attributelist id="299" addr="0x6ac015f20">
+                        <attribute name="name" value="fragment" id="300" addr="0x6ac01d7c0" />
+                        <attribute name="value" value="&lt;string.h>" id="301" addr="0x6ac01d7c0" />
+                    </attributelist>
+                    <kwargssitem id="302" addr="0x6ac015f40">
+                        <attributelist id="303" addr="0x6ac015f40">
+                        </attributelist>
+                    </kwargssitem>
+                    <kwargssitem id="304" addr="0x6ac015f00">
+                        <attributelist id="305" addr="0x6ac015f00">
+                        </attributelist>
+                    </kwargssitem>
+                </kwargs>
+            </attributelist>
+
+            <typemapitem id="306" addr="0x6ac016000">
+                <attributelist id="307" addr="0x6ac016000">
+                    <parmlist id="308" addr="0x6ac016040">
+                        <parm id="309">
+                            <attributelist id="310" addr="0x6ac016040">
+                                <attribute name="type" value="a(ANY).char" id="311" addr="0x6ac01d7c0" />
+                            </attributelist>
+                        </parm>
+                    </parmlist>
+                </attributelist>
+             
+            </typemapitem>
+        </typemap>
+        <typemap id="312" addr="0x6ac016500">
+            <attributelist id="313" addr="0x6ac016500">
+                <attribute name="code" value="{&#10;  if($input) {&#10;    strncpy((char*)$1, (const char *)$input, $1_dim0-1);&#10;    $1[$1_dim0-1] = 0;&#10;  } else {&#10;    $1[0] = 0;&#10;  }&#10;}" id="314" addr="0x6ac01d7c0" />
+                <attribute name="method" value="globalin" id="315" addr="0x6ac01d7c0" />
+                <kwargs id="316" addr="0x6ac016280">
+                    <attributelist id="317" addr="0x6ac016280">
+                        <attribute name="name" value="fragment" id="318" addr="0x6ac01d7c0" />
+                        <attribute name="value" value="&lt;string.h>" id="319" addr="0x6ac01d7c0" />
+                    </attributelist>
+                    <kwargssitem id="320" addr="0x6ac0162a0">
+                        <attributelist id="321" addr="0x6ac0162a0">
+                        </attributelist>
+                    </kwargssitem>
+                    <kwargssitem id="322" addr="0x6ac016260">
+                        <attributelist id="323" addr="0x6ac016260">
+                        </attributelist>
+                    </kwargssitem>
+                </kwargs>
+            </attributelist>
+
+            <typemapitem id="324" addr="0x6ac016360">
+                <attributelist id="325" addr="0x6ac016360">
+                    <parmlist id="326" addr="0x6ac0163a0">
+                        <parm id="327">
+                            <attributelist id="328" addr="0x6ac0163a0">
+                                <attribute name="type" value="a(ANY).char" id="329" addr="0x6ac01d7c0" />
+                            </attributelist>
+                        </parm>
+                    </parmlist>
+                </attributelist>
+             
+            </typemapitem>
+        </typemap>
+        <typemap id="330" addr="0x6ac016800">
+            <attributelist id="331" addr="0x6ac016800">
+                <attribute name="code" value="{&#10;  if ($input) strcpy((char *)$1, (const char *)$input);&#10;  else $1[0] = 0;&#10;}" id="332" addr="0x6ac01d7c0" />
+                <attribute name="method" value="memberin" id="333" addr="0x6ac01d7c0" />
+                <kwargs id="334" addr="0x6ac0165e0">
+                    <attributelist id="335" addr="0x6ac0165e0">
+                        <attribute name="name" value="fragment" id="336" addr="0x6ac01d7c0" />
+                        <attribute name="value" value="&lt;string.h>" id="337" addr="0x6ac01d7c0" />
+                    </attributelist>
+                    <kwargssitem id="338" addr="0x6ac016600">
+                        <attributelist id="339" addr="0x6ac016600">
+                        </attributelist>
+                    </kwargssitem>
+                    <kwargssitem id="340" addr="0x6ac0165c0">
+                        <attributelist id="341" addr="0x6ac0165c0">
+                        </attributelist>
+                    </kwargssitem>
+                </kwargs>
+            </attributelist>
+
+            <typemapitem id="342" addr="0x6ac016680">
+                <attributelist id="343" addr="0x6ac016680">
+                    <parmlist id="344" addr="0x6ac0166c0">
+                        <parm id="345">
+                            <attributelist id="346" addr="0x6ac0166c0">
+                                <attribute name="type" value="a().char" id="347" addr="0x6ac01d7c0" />
+                            </attributelist>
+                        </parm>
+                    </parmlist>
+                </attributelist>
+             
+            </typemapitem>
+        </typemap>
+        <typemap id="348" addr="0x6ac016b00">
+            <attributelist id="349" addr="0x6ac016b00">
+                <attribute name="code" value="{&#10;  if ($input) strcpy((char *)$1, (const char *)$input);&#10;  else $1[0] = 0;&#10;}" id="350" addr="0x6ac01d7c0" />
+                <attribute name="method" value="globalin" id="351" addr="0x6ac01d7c0" />
+                <kwargs id="352" addr="0x6ac0168e0">
+                    <attributelist id="353" addr="0x6ac0168e0">
+                        <attribute name="name" value="fragment" id="354" addr="0x6ac01d7c0" />
+                        <attribute name="value" value="&lt;string.h>" id="355" addr="0x6ac01d7c0" />
+                    </attributelist>
+                    <kwargssitem id="356" addr="0x6ac016900">
+                        <attributelist id="357" addr="0x6ac016900">
+                        </attributelist>
+                    </kwargssitem>
+                    <kwargssitem id="358" addr="0x6ac0168c0">
+                        <attributelist id="359" addr="0x6ac0168c0">
+                        </attributelist>
+                    </kwargssitem>
+                </kwargs>
+            </attributelist>
+
+            <typemapitem id="360" addr="0x6ac016980">
+                <attributelist id="361" addr="0x6ac016980">
+                    <parmlist id="362" addr="0x6ac0169c0">
+                        <parm id="363">
+                            <attributelist id="364" addr="0x6ac0169c0">
+                                <attribute name="type" value="a().char" id="365" addr="0x6ac01d7c0" />
+                            </attributelist>
+                        </parm>
+                    </parmlist>
+                </attributelist>
+             
+            </typemapitem>
+        </typemap>
+        <typemap id="366" addr="0x6ac016e60">
+            <attributelist id="367" addr="0x6ac016e60">
+                <attribute name="code" value="{&#10;  size_t ii;&#10;  $1_basetype *b = ($1_basetype *) $1;&#10;  for (ii = 0; ii &lt; (size_t)$1_size; ii++) b[ii] = *(($1_basetype *) $input + ii);&#10;}" id="368" addr="0x6ac01d7c0" />
+                <attribute name="method" value="memberin" id="369" addr="0x6ac01d7c0" />
+            </attributelist>
+
+            <typemapitem id="370" addr="0x6ac016c60">
+                <attributelist id="371" addr="0x6ac016c60">
+                    <parmlist id="372" addr="0x6ac016ca0">
+                        <parm id="373">
+                            <attributelist id="374" addr="0x6ac016ca0">
+                                <attribute name="type" value="a(ANY).SWIGTYPE" id="375" addr="0x6ac01d7c0" />
+                            </attributelist>
+                        </parm>
+                    </parmlist>
+                </attributelist>
+             
+            </typemapitem>
+        </typemap>
+        <typemap id="376" addr="0x6ac0171c0">
+            <attributelist id="377" addr="0x6ac0171c0">
+                <attribute name="code" value="{&#10;  size_t ii;&#10;  $1_basetype *b = ($1_basetype *) $1;&#10;  for (ii = 0; ii &lt; (size_t)$1_size; ii++) b[ii] = *(($1_basetype *) $input + ii);&#10;}" id="378" addr="0x6ac01d7c0" />
+                <attribute name="method" value="globalin" id="379" addr="0x6ac01d7c0" />
+            </attributelist>
+
+            <typemapitem id="380" addr="0x6ac016fc0">
+                <attributelist id="381" addr="0x6ac016fc0">
+                    <parmlist id="382" addr="0x6ac017000">
+                        <parm id="383">
+                            <attributelist id="384" addr="0x6ac017000">
+                                <attribute name="type" value="a(ANY).SWIGTYPE" id="385" addr="0x6ac01d7c0" />
+                            </attributelist>
+                        </parm>
+                    </parmlist>
+                </attributelist>
+             
+            </typemapitem>
+        </typemap>
+        <typemap id="386" addr="0x6ac0176c0">
+            <attributelist id="387" addr="0x6ac0176c0">
+                <attribute name="code" value="{&#10;  $basetype (*inp)[$1_dim1] = ($basetype (*)[$1_dim1])($input);&#10;  $basetype (*dest)[$1_dim1] = ($basetype (*)[$1_dim1])($1);&#10;  size_t ii = 0;&#10;  for (; ii &lt; $1_dim0; ++ii) {&#10;    $basetype *ip = inp[ii];&#10;    $basetype *dp = dest[ii];&#10;    size_t jj = 0;&#10;    for (; jj &lt; $1_dim1; ++jj) dp[jj] = ip[jj];&#10;  }&#10;}" id="388" addr="0x6ac01d7c0" />
+                <attribute name="method" value="memberin" id="389" addr="0x6ac01d7c0" />
+            </attributelist>
+
+            <typemapitem id="390" addr="0x6ac017300">
+                <attributelist id="391" addr="0x6ac017300">
+                    <parmlist id="392" addr="0x6ac0173a0">
+                        <parm id="393">
+                            <attributelist id="394" addr="0x6ac0173a0">
+                                <attribute name="type" value="a(ANY).a(ANY).SWIGTYPE" id="395" addr="0x6ac01d7c0" />
+                            </attributelist>
+                        </parm>
+                    </parmlist>
+                </attributelist>
+             
+            </typemapitem>
+        </typemap>
+        <typemap id="396" addr="0x6ac017bc0">
+            <attributelist id="397" addr="0x6ac017bc0">
+                <attribute name="code" value="{&#10;  $basetype (*inp)[$1_dim1] = ($basetype (*)[$1_dim1])($input);&#10;  $basetype (*dest)[$1_dim1] = ($basetype (*)[$1_dim1])($1);&#10;  size_t ii = 0;&#10;  for (; ii &lt; $1_dim0; ++ii) {&#10;    $basetype *ip = inp[ii];&#10;    $basetype *dp = dest[ii];&#10;    size_t jj = 0;&#10;    for (; jj &lt; $1_dim1; ++jj) dp[jj] = ip[jj];&#10;  }&#10;}" id="398" addr="0x6ac01d7c0" />
+                <attribute name="method" value="globalin" id="399" addr="0x6ac01d7c0" />
+            </attributelist>
+
+            <typemapitem id="400" addr="0x6ac017800">
+                <attributelist id="401" addr="0x6ac017800">
+                    <parmlist id="402" addr="0x6ac0178a0">
+                        <parm id="403">
+                            <attributelist id="404" addr="0x6ac0178a0">
+                                <attribute name="type" value="a(ANY).a(ANY).SWIGTYPE" id="405" addr="0x6ac01d7c0" />
+                            </attributelist>
+                        </parm>
+                    </parmlist>
+                </attributelist>
+             
+            </typemapitem>
+        </typemap>
+        <insert id="406" addr="0x6ac017ca0">
+            <attributelist id="407" addr="0x6ac017ca0">
+                <attribute name="section" value="runtime" id="408" addr="0x6ac01d7c0" />
+                <attribute name="code" value="/* -----------------------------------------------------------------------------&#10; *  This section contains generic SWIG labels for method/variable&#10; *  declarations/attributes, and other compiler dependent labels.&#10; * ----------------------------------------------------------------------------- */&#10;&#10;/* template workaround for compilers that cannot correctly implement the C++ standard */&#10;#ifndef SWIGTEMPLATEDISAMBIGUATOR&#10;# if defined(__SUNPRO_CC) &amp;&amp; (__SUNPRO_CC &lt;= 0x560)&#10;#  define SWIGTEMPLATEDISAMBIGUATOR template&#10;# elif defined(__HP_aCC)&#10;/* Needed even with `aCC -AA' when `aCC -V' reports HP ANSI C++ B3910B A.03.55 */&#10;/* If we find a maximum version that requires this, the test would be __HP_aCC &lt;= 35500 for A.03.55 */&#10;#  define SWIGTEMPLATEDISAMBIGUATOR template&#10;# else&#10;#  define SWIGTEMPLATEDISAMBIGUATOR&#10;# endif&#10;#endif&#10;&#10;/* inline attribute */&#10;#ifndef SWIGINLINE&#10;# if defined(__cplusplus) || (defined(__GNUC__) &amp;&amp; !defined(__STRICT_ANSI__))&#10;#   define SWIGINLINE inline&#10;# else&#10;#   define SWIGINLINE&#10;# endif&#10;#endif&#10;&#10;/* attribute recognised by some compilers to avoid 'unused' warnings */&#10;#ifndef SWIGUNUSED&#10;# if defined(__GNUC__)&#10;#   if !(defined(__cplusplus)) || (__GNUC__ > 3 || (__GNUC__ == 3 &amp;&amp; __GNUC_MINOR__ >= 4))&#10;#     define SWIGUNUSED __attribute__ ((__unused__))&#10;#   else&#10;#     define SWIGUNUSED&#10;#   endif&#10;# elif defined(__ICC)&#10;#   define SWIGUNUSED __attribute__ ((__unused__))&#10;# else&#10;#   define SWIGUNUSED&#10;# endif&#10;#endif&#10;&#10;#ifndef SWIG_MSC_UNSUPPRESS_4505&#10;# if defined(_MSC_VER)&#10;#   pragma warning(disable : 4505) /* unreferenced local function has been removed */&#10;# endif&#10;#endif&#10;&#10;#ifndef SWIGUNUSEDPARM&#10;# ifdef __cplusplus&#10;#   define SWIGUNUSEDPARM(p)&#10;# else&#10;#   define SWIGUNUSEDPARM(p) p SWIGUNUSED&#10;# endif&#10;#endif&#10;&#10;/* internal SWIG method */&#10;#ifndef SWIGINTERN&#10;# define SWIGINTERN static SWIGUNUSED&#10;#endif&#10;&#10;/* internal inline SWIG method */&#10;#ifndef SWIGINTERNINLINE&#10;# define SWIGINTERNINLINE SWIGINTERN SWIGINLINE&#10;#endif&#10;&#10;/* exporting methods */&#10;#if defined(__GNUC__)&#10;#  if (__GNUC__ >= 4) || (__GNUC__ == 3 &amp;&amp; __GNUC_MINOR__ >= 4)&#10;#    ifndef GCC_HASCLASSVISIBILITY&#10;#      define GCC_HASCLASSVISIBILITY&#10;#    endif&#10;#  endif&#10;#endif&#10;&#10;#ifndef SWIGEXPORT&#10;# if defined(_WIN32) || defined(__WIN32__) || defined(__CYGWIN__)&#10;#   if defined(STATIC_LINKED)&#10;#     define SWIGEXPORT&#10;#   else&#10;#     define SWIGEXPORT __declspec(dllexport)&#10;#   endif&#10;# else&#10;#   if defined(__GNUC__) &amp;&amp; defined(GCC_HASCLASSVISIBILITY)&#10;#     define SWIGEXPORT __attribute__ ((visibility(&quot;default&quot;)))&#10;#   else&#10;#     define SWIGEXPORT&#10;#   endif&#10;# endif&#10;#endif&#10;&#10;/* calling conventions for Windows */&#10;#ifndef SWIGSTDCALL&#10;# if defined(_WIN32) || defined(__WIN32__) || defined(__CYGWIN__)&#10;#   define SWIGSTDCALL __stdcall&#10;# else&#10;#   define SWIGSTDCALL&#10;# endif&#10;#endif&#10;&#10;/* Deal with Microsoft's attempt at deprecating C standard runtime functions */&#10;#if !defined(SWIG_NO_CRT_SECURE_NO_DEPRECATE) &amp;&amp; defined(_MSC_VER) &amp;&amp; !defined(_CRT_SECURE_NO_DEPRECATE)&#10;# define _CRT_SECURE_NO_DEPRECATE&#10;#endif&#10;&#10;/* Deal with Microsoft's attempt at deprecating methods in the standard C++ library */&#10;#if !defined(SWIG_NO_SCL_SECURE_NO_DEPRECATE) &amp;&amp; defined(_MSC_VER) &amp;&amp; !defined(_SCL_SECURE_NO_DEPRECATE)&#10;# define _SCL_SECURE_NO_DEPRECATE&#10;#endif&#10;&#10;/* Deal with Apple's deprecated 'AssertMacros.h' from Carbon-framework */&#10;#if defined(__APPLE__) &amp;&amp; !defined(__ASSERT_MACROS_DEFINE_VERSIONS_WITHOUT_UNDERSCORES)&#10;# define __ASSERT_MACROS_DEFINE_VERSIONS_WITHOUT_UNDERSCORES 0&#10;#endif&#10;&#10;/* Intel's compiler complains if a variable which was never initialised is&#10; * cast to void, which is a common idiom which we use to indicate that we&#10; * are aware a variable isn't used.  So we just silence that warning.&#10; * See: https://github.com/swig/swig/issues/192 for more discussion.&#10; */&#10;#ifdef __INTEL_COMPILER&#10;# pragma warning disable 592&#10;#endif&#10;&#10;#if defined(__cplusplus) &amp;&amp; __cplusplus >=201103L&#10;# define SWIG_NOEXCEPT noexcept&#10;#else&#10;# define SWIG_NOEXCEPT throw()&#10;#endif &#10;" id="409" addr="0x6ac01d7c0" />
+            </attributelist>
+         
+        </insert>
+        <insert id="410" addr="0x6ac017da0">
+            <attributelist id="411" addr="0x6ac017da0">
+                <attribute name="section" value="header" id="412" addr="0x6ac01d7c0" />
+                <attribute name="code" value="&#10;#ifdef __cplusplus&#10;#include &lt;utility>&#10;/* SwigValueWrapper is described in swig.swg */&#10;template&lt;typename T> class SwigValueWrapper {&#10;  struct SwigSmartPointer {&#10;    T *ptr;&#10;    SwigSmartPointer(T *p) : ptr(p) { }&#10;    ~SwigSmartPointer() { delete ptr; }&#10;    SwigSmartPointer&amp; operator=(SwigSmartPointer&amp; rhs) { T* oldptr = ptr; ptr = 0; delete oldptr; ptr = rhs.ptr; rhs.ptr = 0; return *this; }&#10;    void reset(T *p) { T* oldptr = ptr; ptr = 0; delete oldptr; ptr = p; }&#10;  } pointer;&#10;  SwigValueWrapper&amp; operator=(const SwigValueWrapper&lt;T>&amp; rhs);&#10;  SwigValueWrapper(const SwigValueWrapper&lt;T>&amp; rhs);&#10;public:&#10;  SwigValueWrapper() : pointer(0) { }&#10;  SwigValueWrapper&amp; operator=(const T&amp; t) { SwigSmartPointer tmp(new T(t)); pointer = tmp; return *this; }&#10;#if __cplusplus >=201103L&#10;  SwigValueWrapper&amp; operator=(T&amp;&amp; t) { SwigSmartPointer tmp(new T(std::move(t))); pointer = tmp; return *this; }&#10;  operator T&amp;&amp;() const { return std::move(*pointer.ptr); }&#10;#else&#10;  operator T&amp;() const { return *pointer.ptr; }&#10;#endif&#10;  T *operator&amp;() const { return pointer.ptr; }&#10;  static void reset(SwigValueWrapper&amp; t, T *p) { t.pointer.reset(p); }&#10;};&#10;&#10;/*&#10; * SwigValueInit() is a generic initialisation solution as the following approach:&#10; * &#10; *       T c_result = T();&#10; * &#10; * doesn't compile for all types for example:&#10; * &#10; *       unsigned int c_result = unsigned int();&#10; */&#10;template &lt;typename T> T SwigValueInit() {&#10;  return T();&#10;}&#10;&#10;#if __cplusplus >=201103L&#10;# define SWIG_STD_MOVE(OBJ) std::move(OBJ)&#10;#else&#10;# define SWIG_STD_MOVE(OBJ) OBJ&#10;#endif&#10;&#10;#endif&#10;&#10;#if defined(__cplusplus) &amp;&amp; (__cplusplus >=201103L)&#10;# define SWIG_OVERRIDE override&#10;#else&#10;# define SWIG_OVERRIDE&#10;#endif&#10;&#10;" id="413" addr="0x6ac01d7c0" />
+            </attributelist>
+         
+        </insert>
+        <insert id="414" addr="0x6ac017e40">
+            <attributelist id="415" addr="0x6ac017e40">
+                <attribute name="section" value="runtime" id="416" addr="0x6ac01d7c0" />
+                <attribute name="code" value="/* -----------------------------------------------------------------------------&#10; * swigcompat.swg&#10; *&#10; * Macros to provide support compatibility with older C and C++ standards.&#10; *&#10; * Note that SWIG expects __cplusplus to be defined to the appropriate C++ standard.&#10; * MSVC users are urged to check and examine the /Zc:__cplusplus compiler option.&#10; * See https://learn.microsoft.com/en-us/cpp/build/reference/zc-cplusplus.&#10; * ----------------------------------------------------------------------------- */&#10;&#10;/* C99 and C++11 should provide snprintf, but define SWIG_NO_SNPRINTF&#10; * if you're missing it.&#10; */&#10;#if ((defined __STDC_VERSION__ &amp;&amp; __STDC_VERSION__ >= 199901L) || \\&#10;     (defined __cplusplus &amp;&amp; __cplusplus >= 201103L) || \\&#10;     defined SWIG_HAVE_SNPRINTF) &amp;&amp; \\&#10;    !defined SWIG_NO_SNPRINTF&#10;# define SWIG_snprintf(O,S,F,A) snprintf(O,S,F,A)&#10;# define SWIG_snprintf2(O,S,F,A,B) snprintf(O,S,F,A,B)&#10;#else&#10;/* Fallback versions ignore the buffer size, but most of our uses either have a&#10; * fixed maximum possible size or dynamically allocate a buffer that's large&#10; * enough.&#10; */&#10;# define SWIG_snprintf(O,S,F,A) sprintf(O,F,A)&#10;# define SWIG_snprintf2(O,S,F,A,B) sprintf(O,F,A,B)&#10;#endif&#10;" id="417" addr="0x6ac01d7c0" />
+            </attributelist>
+         
+        </insert>
+    </include>
+    <include id="418" addr="0x6ac017fc0">
+        <attributelist id="419" addr="0x6ac017fc0">
+            <attribute name="name" value="test_minimal.i" id="420" addr="0x6ac01d7c0" />
+            <attribute name="module" value="" id="421" addr="0x6ac018060" />
+            <attribute name="options" value="0x6ac017f20" id="422" addr="0x6ac017f20" />
+        </attributelist>
+
+        <module id="423" addr="0x6ac018000">
+            <attributelist id="424" addr="0x6ac018000">
+                <attribute name="name" value="test_minimal" id="425" addr="0x6ac01d7c0" />
+            </attributelist>
+         
+        </module>
+        <class id="426" addr="0x6ac0180e0">
+            <attributelist id="427" addr="0x6ac0180e0">
+                <attribute name="typescope" value="0x6ac01bf60" id="428" addr="0x6ac01bf60" />
+                <attribute name="kind" value="class" id="429" addr="0x6ac01d7c0" />
+                <attribute name="sym_name" value="gp_Pnt" id="430" addr="0x6ac01d7c0" />
+                <attribute name="allocate_copy_constructor" value="1" id="431" addr="0x6ac01d7c0" />
+                <attribute name="sym_overname" value="__SWIG_0" id="432" addr="0x6ac01d7c0" />
+                <attribute name="allocate_public_constructor" value="1" id="433" addr="0x6ac01d7c0" />
+                <attribute name="allocate_default_destructor" value="1" id="434" addr="0x6ac01d7c0" />
+                <attribute name="module" value="test_minimal" id="435" addr="0x6ac018000" />
+                <attribute name="allows_typedef" value="1" id="436" addr="0x6ac01d7c0" />
+                <attribute name="allocate_visit" value="1" id="437" addr="0x6ac01d7c0" />
+                <attribute name="allocate_default_constructor" value="1" id="438" addr="0x6ac01d7c0" />
+                <attribute name="allocate_has_constructor" value="1" id="439" addr="0x6ac01d7c0" />
+                <attribute name="sym_symtab" value="0x6ac0009c0" id="440" addr="0x6ac0009c0" />
+                <attribute name="symtab" value="0x6ac0181a0" id="441" addr="0x6ac0181a0" />
+                <attribute name="name" value="gp_Pnt" id="442" addr="0x6ac01d7c0" />
+                <attribute name="typepass_visit" value="1" id="443" addr="0x6ac01d7c0" />
+                <attribute name="has_destructor" value="1" id="444" addr="0x6ac01d7c0" />
+                <attribute name="allocate_has_destructor" value="1" id="445" addr="0x6ac01d7c0" />
+            </attributelist>
+
+            <access id="446" addr="0x6ac018240">
+                <attributelist id="447" addr="0x6ac018240">
+                    <attribute name="kind" value="public" id="448" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </access>
+            <constructor id="449" addr="0x6ac018360">
+                <attributelist id="450" addr="0x6ac018360">
+                    <attribute name="csym_nextSibling" value="0x6ac018940" id="451" addr="0x6ac018940" />
+                    <attribute name="sym_name" value="gp_Pnt" id="452" addr="0x6ac01d7c0" />
+                    <attribute name="sym_overloaded" value="0x6ac018360" id="453" addr="0x6ac018360" />
+                    <attribute name="feature_new" value="1" id="454" addr="0x6ac01d7c0" />
+                    <attribute name="ismember" value="1" id="455" addr="0x6ac01d7c0" />
+                    <attribute name="sym_overname" value="__SWIG_0" id="456" addr="0x6ac01d7c0" />
+                    <attribute name="decl" value="f()." id="457" addr="0x6ac01d7c0" />
+                    <attribute name="access" value="public" id="458" addr="0x6ac01d7c0" />
+                    <attribute name="sym_nextSibling" value="0x6ac018940" id="459" addr="0x6ac018940" />
+                    <attribute name="sym_symtab" value="0x6ac0181a0" id="460" addr="0x6ac0181a0" />
+                    <attribute name="name" value="gp_Pnt" id="461" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </constructor>
+            <constructor id="462" addr="0x6ac018940">
+                <attributelist id="463" addr="0x6ac018940">
+                    <attribute name="sym_previousSibling" value="0x6ac018360" id="464" addr="0x6ac018360" />
+                    <attribute name="sym_name" value="gp_Pnt" id="465" addr="0x6ac01d7c0" />
+                    <attribute name="sym_overloaded" value="0x6ac018360" id="466" addr="0x6ac018360" />
+                    <attribute name="feature_new" value="1" id="467" addr="0x6ac01d7c0" />
+                    <attribute name="ismember" value="1" id="468" addr="0x6ac01d7c0" />
+                    <attribute name="sym_overname" value="__SWIG_1" id="469" addr="0x6ac01d7c0" />
+                    <attribute name="decl" value="f(double,double,double)." id="470" addr="0x6ac01d7c0" />
+                    <attribute name="access" value="public" id="471" addr="0x6ac01d7c0" />
+                    <attribute name="sym_symtab" value="0x6ac0181a0" id="472" addr="0x6ac0181a0" />
+                    <attribute name="name" value="gp_Pnt" id="473" addr="0x6ac01d7c0" />
+                    <parmlist id="474" addr="0x6ac018620">
+                        <parm id="475">
+                            <attributelist id="476" addr="0x6ac018620">
+                                <attribute name="type" value="double" id="477" addr="0x6ac01d7c0" />
+                                <attribute name="name" value="x" id="478" addr="0x6ac01d7c0" />
+                            </attributelist>
+                        </parm>
+                        <parm id="479">
+                            <attributelist id="480" addr="0x6ac018740">
+                                <attribute name="type" value="double" id="481" addr="0x6ac01d7c0" />
+                                <attribute name="name" value="y" id="482" addr="0x6ac01d7c0" />
+                            </attributelist>
+                        </parm>
+                        <parm id="483">
+                            <attributelist id="484" addr="0x6ac018860">
+                                <attribute name="type" value="double" id="485" addr="0x6ac01d7c0" />
+                                <attribute name="name" value="z" id="486" addr="0x6ac01d7c0" />
+                            </attributelist>
+                        </parm>
+                    </parmlist>
+                </attributelist>
+             
+            </constructor>
+            <cdecl id="487" addr="0x6ac018ba0">
+                <attributelist id="488" addr="0x6ac018ba0">
+                    <attribute name="type" value="double" id="489" addr="0x6ac01d7c0" />
+                    <attribute name="name" value="X" id="490" addr="0x6ac01d7c0" />
+                    <attribute name="ismember" value="1" id="491" addr="0x6ac01d7c0" />
+                    <attribute name="sym_name" value="X" id="492" addr="0x6ac01d7c0" />
+                    <attribute name="sym_overname" value="__SWIG_0" id="493" addr="0x6ac01d7c0" />
+                    <attribute name="decl" value="q(const).f()." id="494" addr="0x6ac01d7c0" />
+                    <attribute name="kind" value="function" id="495" addr="0x6ac01d7c0" />
+                    <attribute name="sym_symtab" value="0x6ac0181a0" id="496" addr="0x6ac0181a0" />
+                    <attribute name="access" value="public" id="497" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </cdecl>
+            <cdecl id="498" addr="0x6ac018dc0">
+                <attributelist id="499" addr="0x6ac018dc0">
+                    <attribute name="type" value="double" id="500" addr="0x6ac01d7c0" />
+                    <attribute name="name" value="Y" id="501" addr="0x6ac01d7c0" />
+                    <attribute name="ismember" value="1" id="502" addr="0x6ac01d7c0" />
+                    <attribute name="sym_name" value="Y" id="503" addr="0x6ac01d7c0" />
+                    <attribute name="sym_overname" value="__SWIG_0" id="504" addr="0x6ac01d7c0" />
+                    <attribute name="decl" value="q(const).f()." id="505" addr="0x6ac01d7c0" />
+                    <attribute name="kind" value="function" id="506" addr="0x6ac01d7c0" />
+                    <attribute name="sym_symtab" value="0x6ac0181a0" id="507" addr="0x6ac0181a0" />
+                    <attribute name="access" value="public" id="508" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </cdecl>
+            <cdecl id="509" addr="0x6ac018fe0">
+                <attributelist id="510" addr="0x6ac018fe0">
+                    <attribute name="type" value="double" id="511" addr="0x6ac01d7c0" />
+                    <attribute name="name" value="Z" id="512" addr="0x6ac01d7c0" />
+                    <attribute name="ismember" value="1" id="513" addr="0x6ac01d7c0" />
+                    <attribute name="sym_name" value="Z" id="514" addr="0x6ac01d7c0" />
+                    <attribute name="sym_overname" value="__SWIG_0" id="515" addr="0x6ac01d7c0" />
+                    <attribute name="decl" value="q(const).f()." id="516" addr="0x6ac01d7c0" />
+                    <attribute name="kind" value="function" id="517" addr="0x6ac01d7c0" />
+                    <attribute name="sym_symtab" value="0x6ac0181a0" id="518" addr="0x6ac0181a0" />
+                    <attribute name="access" value="public" id="519" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </cdecl>
+            <cdecl id="520" addr="0x6ac0192e0">
+                <attributelist id="521" addr="0x6ac0192e0">
+                    <attribute name="kind" value="function" id="522" addr="0x6ac01d7c0" />
+                    <attribute name="sym_name" value="SetX" id="523" addr="0x6ac01d7c0" />
+                    <attribute name="ismember" value="1" id="524" addr="0x6ac01d7c0" />
+                    <attribute name="sym_overname" value="__SWIG_0" id="525" addr="0x6ac01d7c0" />
+                    <attribute name="decl" value="f(double)." id="526" addr="0x6ac01d7c0" />
+                    <attribute name="type" value="void" id="527" addr="0x6ac01d7c0" />
+                    <attribute name="access" value="public" id="528" addr="0x6ac01d7c0" />
+                    <attribute name="sym_symtab" value="0x6ac0181a0" id="529" addr="0x6ac0181a0" />
+                    <attribute name="name" value="SetX" id="530" addr="0x6ac01d7c0" />
+                    <parmlist id="531" addr="0x6ac019220">
+                        <parm id="532">
+                            <attributelist id="533" addr="0x6ac019220">
+                                <attribute name="type" value="double" id="534" addr="0x6ac01d7c0" />
+                                <attribute name="name" value="x" id="535" addr="0x6ac01d7c0" />
+                            </attributelist>
+                        </parm>
+                    </parmlist>
+                </attributelist>
+             
+            </cdecl>
+            <cdecl id="536" addr="0x6ac0195c0">
+                <attributelist id="537" addr="0x6ac0195c0">
+                    <attribute name="kind" value="function" id="538" addr="0x6ac01d7c0" />
+                    <attribute name="sym_name" value="SetY" id="539" addr="0x6ac01d7c0" />
+                    <attribute name="ismember" value="1" id="540" addr="0x6ac01d7c0" />
+                    <attribute name="sym_overname" value="__SWIG_0" id="541" addr="0x6ac01d7c0" />
+                    <attribute name="decl" value="f(double)." id="542" addr="0x6ac01d7c0" />
+                    <attribute name="type" value="void" id="543" addr="0x6ac01d7c0" />
+                    <attribute name="access" value="public" id="544" addr="0x6ac01d7c0" />
+                    <attribute name="sym_symtab" value="0x6ac0181a0" id="545" addr="0x6ac0181a0" />
+                    <attribute name="name" value="SetY" id="546" addr="0x6ac01d7c0" />
+                    <parmlist id="547" addr="0x6ac019500">
+                        <parm id="548">
+                            <attributelist id="549" addr="0x6ac019500">
+                                <attribute name="type" value="double" id="550" addr="0x6ac01d7c0" />
+                                <attribute name="name" value="y" id="551" addr="0x6ac01d7c0" />
+                            </attributelist>
+                        </parm>
+                    </parmlist>
+                </attributelist>
+             
+            </cdecl>
+            <cdecl id="552" addr="0x6ac0198a0">
+                <attributelist id="553" addr="0x6ac0198a0">
+                    <attribute name="kind" value="function" id="554" addr="0x6ac01d7c0" />
+                    <attribute name="sym_name" value="SetZ" id="555" addr="0x6ac01d7c0" />
+                    <attribute name="ismember" value="1" id="556" addr="0x6ac01d7c0" />
+                    <attribute name="sym_overname" value="__SWIG_0" id="557" addr="0x6ac01d7c0" />
+                    <attribute name="decl" value="f(double)." id="558" addr="0x6ac01d7c0" />
+                    <attribute name="type" value="void" id="559" addr="0x6ac01d7c0" />
+                    <attribute name="access" value="public" id="560" addr="0x6ac01d7c0" />
+                    <attribute name="sym_symtab" value="0x6ac0181a0" id="561" addr="0x6ac0181a0" />
+                    <attribute name="name" value="SetZ" id="562" addr="0x6ac01d7c0" />
+                    <parmlist id="563" addr="0x6ac0197e0">
+                        <parm id="564">
+                            <attributelist id="565" addr="0x6ac0197e0">
+                                <attribute name="type" value="double" id="566" addr="0x6ac01d7c0" />
+                                <attribute name="name" value="z" id="567" addr="0x6ac01d7c0" />
+                            </attributelist>
+                        </parm>
+                    </parmlist>
+                </attributelist>
+             
+            </cdecl>
+            <access id="568" addr="0x6ac01cfe0">
+                <attributelist id="569" addr="0x6ac01cfe0">
+                    <attribute name="kind" value="public" id="570" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </access>
+            <destructor id="571" addr="0x6ac01ce60">
+                <attributelist id="572" addr="0x6ac01ce60">
+                    <attribute name="name" value="~gp_Pnt" id="573" addr="0x6ac01d7c0" />
+                    <attribute name="ismember" value="1" id="574" addr="0x6ac01d7c0" />
+                    <attribute name="sym_name" value="~gp_Pnt" id="575" addr="0x6ac01d7c0" />
+                    <attribute name="sym_overname" value="__SWIG_0" id="576" addr="0x6ac01d7c0" />
+                    <attribute name="decl" value="f()." id="577" addr="0x6ac01d7c0" />
+                    <attribute name="sym_symtab" value="0x6ac0181a0" id="578" addr="0x6ac0181a0" />
+                    <attribute name="access" value="public" id="579" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </destructor>
+        </class>
+        <class id="580" addr="0x6ac019a60">
+            <attributelist id="581" addr="0x6ac019a60">
+                <attribute name="typescope" value="0x6ac01c380" id="582" addr="0x6ac01c380" />
+                <attribute name="kind" value="class" id="583" addr="0x6ac01d7c0" />
+                <attribute name="sym_name" value="gp_Vec" id="584" addr="0x6ac01d7c0" />
+                <attribute name="allocate_copy_constructor" value="1" id="585" addr="0x6ac01d7c0" />
+                <attribute name="sym_overname" value="__SWIG_0" id="586" addr="0x6ac01d7c0" />
+                <attribute name="allocate_public_constructor" value="1" id="587" addr="0x6ac01d7c0" />
+                <attribute name="allocate_default_destructor" value="1" id="588" addr="0x6ac01d7c0" />
+                <attribute name="module" value="test_minimal" id="589" addr="0x6ac018000" />
+                <attribute name="allows_typedef" value="1" id="590" addr="0x6ac01d7c0" />
+                <attribute name="allocate_visit" value="1" id="591" addr="0x6ac01d7c0" />
+                <attribute name="allocate_default_constructor" value="1" id="592" addr="0x6ac01d7c0" />
+                <attribute name="allocate_has_constructor" value="1" id="593" addr="0x6ac01d7c0" />
+                <attribute name="sym_symtab" value="0x6ac0009c0" id="594" addr="0x6ac0009c0" />
+                <attribute name="symtab" value="0x6ac019b20" id="595" addr="0x6ac019b20" />
+                <attribute name="name" value="gp_Vec" id="596" addr="0x6ac01d7c0" />
+                <attribute name="typepass_visit" value="1" id="597" addr="0x6ac01d7c0" />
+                <attribute name="has_destructor" value="1" id="598" addr="0x6ac01d7c0" />
+                <attribute name="allocate_has_destructor" value="1" id="599" addr="0x6ac01d7c0" />
+            </attributelist>
+
+            <access id="600" addr="0x6ac019bc0">
+                <attributelist id="601" addr="0x6ac019bc0">
+                    <attribute name="kind" value="public" id="602" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </access>
+            <constructor id="603" addr="0x6ac019ce0">
+                <attributelist id="604" addr="0x6ac019ce0">
+                    <attribute name="csym_nextSibling" value="0x6ac01a1e0" id="605" addr="0x6ac01a1e0" />
+                    <attribute name="sym_name" value="gp_Vec" id="606" addr="0x6ac01d7c0" />
+                    <attribute name="sym_overloaded" value="0x6ac019ce0" id="607" addr="0x6ac019ce0" />
+                    <attribute name="feature_new" value="1" id="608" addr="0x6ac01d7c0" />
+                    <attribute name="ismember" value="1" id="609" addr="0x6ac01d7c0" />
+                    <attribute name="sym_overname" value="__SWIG_0" id="610" addr="0x6ac01d7c0" />
+                    <attribute name="decl" value="f()." id="611" addr="0x6ac01d7c0" />
+                    <attribute name="access" value="public" id="612" addr="0x6ac01d7c0" />
+                    <attribute name="sym_nextSibling" value="0x6ac01a1e0" id="613" addr="0x6ac01a1e0" />
+                    <attribute name="sym_symtab" value="0x6ac019b20" id="614" addr="0x6ac019b20" />
+                    <attribute name="name" value="gp_Vec" id="615" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </constructor>
+            <constructor id="616" addr="0x6ac01a1e0">
+                <attributelist id="617" addr="0x6ac01a1e0">
+                    <attribute name="sym_previousSibling" value="0x6ac019ce0" id="618" addr="0x6ac019ce0" />
+                    <attribute name="sym_name" value="gp_Vec" id="619" addr="0x6ac01d7c0" />
+                    <attribute name="sym_overloaded" value="0x6ac019ce0" id="620" addr="0x6ac019ce0" />
+                    <attribute name="feature_new" value="1" id="621" addr="0x6ac01d7c0" />
+                    <attribute name="ismember" value="1" id="622" addr="0x6ac01d7c0" />
+                    <attribute name="sym_overname" value="__SWIG_1" id="623" addr="0x6ac01d7c0" />
+                    <attribute name="decl" value="f(double,double,double)." id="624" addr="0x6ac01d7c0" />
+                    <attribute name="access" value="public" id="625" addr="0x6ac01d7c0" />
+                    <attribute name="sym_symtab" value="0x6ac019b20" id="626" addr="0x6ac019b20" />
+                    <attribute name="name" value="gp_Vec" id="627" addr="0x6ac01d7c0" />
+                    <parmlist id="628" addr="0x6ac019ec0">
+                        <parm id="629">
+                            <attributelist id="630" addr="0x6ac019ec0">
+                                <attribute name="type" value="double" id="631" addr="0x6ac01d7c0" />
+                                <attribute name="name" value="x" id="632" addr="0x6ac01d7c0" />
+                            </attributelist>
+                        </parm>
+                        <parm id="633">
+                            <attributelist id="634" addr="0x6ac019fe0">
+                                <attribute name="type" value="double" id="635" addr="0x6ac01d7c0" />
+                                <attribute name="name" value="y" id="636" addr="0x6ac01d7c0" />
+                            </attributelist>
+                        </parm>
+                        <parm id="637">
+                            <attributelist id="638" addr="0x6ac01a100">
+                                <attribute name="type" value="double" id="639" addr="0x6ac01d7c0" />
+                                <attribute name="name" value="z" id="640" addr="0x6ac01d7c0" />
+                            </attributelist>
+                        </parm>
+                    </parmlist>
+                </attributelist>
+             
+            </constructor>
+            <cdecl id="641" addr="0x6ac01a3c0">
+                <attributelist id="642" addr="0x6ac01a3c0">
+                    <attribute name="type" value="double" id="643" addr="0x6ac01d7c0" />
+                    <attribute name="name" value="X" id="644" addr="0x6ac01d7c0" />
+                    <attribute name="ismember" value="1" id="645" addr="0x6ac01d7c0" />
+                    <attribute name="sym_name" value="X" id="646" addr="0x6ac01d7c0" />
+                    <attribute name="sym_overname" value="__SWIG_0" id="647" addr="0x6ac01d7c0" />
+                    <attribute name="decl" value="q(const).f()." id="648" addr="0x6ac01d7c0" />
+                    <attribute name="kind" value="function" id="649" addr="0x6ac01d7c0" />
+                    <attribute name="sym_symtab" value="0x6ac019b20" id="650" addr="0x6ac019b20" />
+                    <attribute name="access" value="public" id="651" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </cdecl>
+            <cdecl id="652" addr="0x6ac01a5e0">
+                <attributelist id="653" addr="0x6ac01a5e0">
+                    <attribute name="type" value="double" id="654" addr="0x6ac01d7c0" />
+                    <attribute name="name" value="Y" id="655" addr="0x6ac01d7c0" />
+                    <attribute name="ismember" value="1" id="656" addr="0x6ac01d7c0" />
+                    <attribute name="sym_name" value="Y" id="657" addr="0x6ac01d7c0" />
+                    <attribute name="sym_overname" value="__SWIG_0" id="658" addr="0x6ac01d7c0" />
+                    <attribute name="decl" value="q(const).f()." id="659" addr="0x6ac01d7c0" />
+                    <attribute name="kind" value="function" id="660" addr="0x6ac01d7c0" />
+                    <attribute name="sym_symtab" value="0x6ac019b20" id="661" addr="0x6ac019b20" />
+                    <attribute name="access" value="public" id="662" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </cdecl>
+            <cdecl id="663" addr="0x6ac01a800">
+                <attributelist id="664" addr="0x6ac01a800">
+                    <attribute name="type" value="double" id="665" addr="0x6ac01d7c0" />
+                    <attribute name="name" value="Z" id="666" addr="0x6ac01d7c0" />
+                    <attribute name="ismember" value="1" id="667" addr="0x6ac01d7c0" />
+                    <attribute name="sym_name" value="Z" id="668" addr="0x6ac01d7c0" />
+                    <attribute name="sym_overname" value="__SWIG_0" id="669" addr="0x6ac01d7c0" />
+                    <attribute name="decl" value="q(const).f()." id="670" addr="0x6ac01d7c0" />
+                    <attribute name="kind" value="function" id="671" addr="0x6ac01d7c0" />
+                    <attribute name="sym_symtab" value="0x6ac019b20" id="672" addr="0x6ac019b20" />
+                    <attribute name="access" value="public" id="673" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </cdecl>
+            <cdecl id="674" addr="0x6ac01aa20">
+                <attributelist id="675" addr="0x6ac01aa20">
+                    <attribute name="type" value="double" id="676" addr="0x6ac01d7c0" />
+                    <attribute name="name" value="Magnitude" id="677" addr="0x6ac01d7c0" />
+                    <attribute name="ismember" value="1" id="678" addr="0x6ac01d7c0" />
+                    <attribute name="sym_name" value="Magnitude" id="679" addr="0x6ac01d7c0" />
+                    <attribute name="sym_overname" value="__SWIG_0" id="680" addr="0x6ac01d7c0" />
+                    <attribute name="decl" value="q(const).f()." id="681" addr="0x6ac01d7c0" />
+                    <attribute name="kind" value="function" id="682" addr="0x6ac01d7c0" />
+                    <attribute name="sym_symtab" value="0x6ac019b20" id="683" addr="0x6ac019b20" />
+                    <attribute name="access" value="public" id="684" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </cdecl>
+            <access id="685" addr="0x6ac01d280">
+                <attributelist id="686" addr="0x6ac01d280">
+                    <attribute name="kind" value="public" id="687" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </access>
+            <destructor id="688" addr="0x6ac01cf00">
+                <attributelist id="689" addr="0x6ac01cf00">
+                    <attribute name="name" value="~gp_Vec" id="690" addr="0x6ac01d7c0" />
+                    <attribute name="ismember" value="1" id="691" addr="0x6ac01d7c0" />
+                    <attribute name="sym_name" value="~gp_Vec" id="692" addr="0x6ac01d7c0" />
+                    <attribute name="sym_overname" value="__SWIG_0" id="693" addr="0x6ac01d7c0" />
+                    <attribute name="decl" value="f()." id="694" addr="0x6ac01d7c0" />
+                    <attribute name="sym_symtab" value="0x6ac019b20" id="695" addr="0x6ac019b20" />
+                    <attribute name="access" value="public" id="696" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </destructor>
+        </class>
+        <enum id="697" addr="0x6ac01b060">
+            <attributelist id="698" addr="0x6ac01b060">
+                <attribute name="name" value="TopAbs_ShapeEnum" id="699" addr="0x6ac01d7c0" />
+                <attribute name="type" value="enum TopAbs_ShapeEnum" id="700" addr="0x6ac01d7c0" />
+                <attribute name="enumtype" value="TopAbs_ShapeEnum" id="701" addr="0x6ac01d7c0" />
+                <attribute name="enumkey" value="enum" id="702" addr="0x6ac01d7c0" />
+                <attribute name="sym_name" value="TopAbs_ShapeEnum" id="703" addr="0x6ac01d7c0" />
+                <attribute name="sym_overname" value="__SWIG_0" id="704" addr="0x6ac01d7c0" />
+                <attribute name="sym_symtab" value="0x6ac0009c0" id="705" addr="0x6ac0009c0" />
+            </attributelist>
+
+            <enumitem id="706" addr="0x6ac01abc0">
+                <attributelist id="707" addr="0x6ac01abc0">
+                    <attribute name="name" value="TopAbs_COMPOUND" id="708" addr="0x6ac01d7c0" />
+                    <attribute name="type" value="int" id="709" addr="0x6ac01d7c0" />
+                    <attribute name="firstenumitem" value="1" id="710" addr="0x6ac01d7c0" />
+                    <attribute name="sym_name" value="TopAbs_COMPOUND" id="711" addr="0x6ac01d7c0" />
+                    <attribute name="sym_overname" value="__SWIG_0" id="712" addr="0x6ac01d7c0" />
+                    <attribute name="feature_immutable" value="1" id="713" addr="0x6ac01d7c0" />
+                    <attribute name="sym_symtab" value="0x6ac0009c0" id="714" addr="0x6ac0009c0" />
+                    <attribute name="value" value="TopAbs_COMPOUND" id="715" addr="0x6ac01d7c0" />
+                    <attribute name="enumvalueex" value="0" id="716" addr="0x6ac01d7c0" />
+                    <attribute name="_last" value="0x6ac01afa0" id="717" addr="0x6ac01afa0" />
+                </attributelist>
+             
+            </enumitem>
+            <enumitem id="718" addr="0x6ac01ac80">
+                <attributelist id="719" addr="0x6ac01ac80">
+                    <attribute name="name" value="TopAbs_SOLID" id="720" addr="0x6ac01d7c0" />
+                    <attribute name="type" value="int" id="721" addr="0x6ac01d7c0" />
+                    <attribute name="sym_name" value="TopAbs_SOLID" id="722" addr="0x6ac01d7c0" />
+                    <attribute name="sym_overname" value="__SWIG_0" id="723" addr="0x6ac01d7c0" />
+                    <attribute name="feature_immutable" value="1" id="724" addr="0x6ac01d7c0" />
+                    <attribute name="sym_symtab" value="0x6ac0009c0" id="725" addr="0x6ac0009c0" />
+                    <attribute name="value" value="TopAbs_SOLID" id="726" addr="0x6ac01d7c0" />
+                    <attribute name="enumvalueex" value="TopAbs_COMPOUND + 1" id="727" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </enumitem>
+            <enumitem id="728" addr="0x6ac01ad20">
+                <attributelist id="729" addr="0x6ac01ad20">
+                    <attribute name="name" value="TopAbs_SHELL" id="730" addr="0x6ac01d7c0" />
+                    <attribute name="type" value="int" id="731" addr="0x6ac01d7c0" />
+                    <attribute name="sym_name" value="TopAbs_SHELL" id="732" addr="0x6ac01d7c0" />
+                    <attribute name="sym_overname" value="__SWIG_0" id="733" addr="0x6ac01d7c0" />
+                    <attribute name="feature_immutable" value="1" id="734" addr="0x6ac01d7c0" />
+                    <attribute name="sym_symtab" value="0x6ac0009c0" id="735" addr="0x6ac0009c0" />
+                    <attribute name="value" value="TopAbs_SHELL" id="736" addr="0x6ac01d7c0" />
+                    <attribute name="enumvalueex" value="TopAbs_SOLID + 1" id="737" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </enumitem>
+            <enumitem id="738" addr="0x6ac01adc0">
+                <attributelist id="739" addr="0x6ac01adc0">
+                    <attribute name="name" value="TopAbs_FACE" id="740" addr="0x6ac01d7c0" />
+                    <attribute name="type" value="int" id="741" addr="0x6ac01d7c0" />
+                    <attribute name="sym_name" value="TopAbs_FACE" id="742" addr="0x6ac01d7c0" />
+                    <attribute name="sym_overname" value="__SWIG_0" id="743" addr="0x6ac01d7c0" />
+                    <attribute name="feature_immutable" value="1" id="744" addr="0x6ac01d7c0" />
+                    <attribute name="sym_symtab" value="0x6ac0009c0" id="745" addr="0x6ac0009c0" />
+                    <attribute name="value" value="TopAbs_FACE" id="746" addr="0x6ac01d7c0" />
+                    <attribute name="enumvalueex" value="TopAbs_SHELL + 1" id="747" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </enumitem>
+            <enumitem id="748" addr="0x6ac01ae60">
+                <attributelist id="749" addr="0x6ac01ae60">
+                    <attribute name="name" value="TopAbs_WIRE" id="750" addr="0x6ac01d7c0" />
+                    <attribute name="type" value="int" id="751" addr="0x6ac01d7c0" />
+                    <attribute name="sym_name" value="TopAbs_WIRE" id="752" addr="0x6ac01d7c0" />
+                    <attribute name="sym_overname" value="__SWIG_0" id="753" addr="0x6ac01d7c0" />
+                    <attribute name="feature_immutable" value="1" id="754" addr="0x6ac01d7c0" />
+                    <attribute name="sym_symtab" value="0x6ac0009c0" id="755" addr="0x6ac0009c0" />
+                    <attribute name="value" value="TopAbs_WIRE" id="756" addr="0x6ac01d7c0" />
+                    <attribute name="enumvalueex" value="TopAbs_FACE + 1" id="757" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </enumitem>
+            <enumitem id="758" addr="0x6ac01af00">
+                <attributelist id="759" addr="0x6ac01af00">
+                    <attribute name="name" value="TopAbs_EDGE" id="760" addr="0x6ac01d7c0" />
+                    <attribute name="type" value="int" id="761" addr="0x6ac01d7c0" />
+                    <attribute name="sym_name" value="TopAbs_EDGE" id="762" addr="0x6ac01d7c0" />
+                    <attribute name="sym_overname" value="__SWIG_0" id="763" addr="0x6ac01d7c0" />
+                    <attribute name="feature_immutable" value="1" id="764" addr="0x6ac01d7c0" />
+                    <attribute name="sym_symtab" value="0x6ac0009c0" id="765" addr="0x6ac0009c0" />
+                    <attribute name="value" value="TopAbs_EDGE" id="766" addr="0x6ac01d7c0" />
+                    <attribute name="enumvalueex" value="TopAbs_WIRE + 1" id="767" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </enumitem>
+            <enumitem id="768" addr="0x6ac01afa0">
+                <attributelist id="769" addr="0x6ac01afa0">
+                    <attribute name="name" value="TopAbs_VERTEX" id="770" addr="0x6ac01d7c0" />
+                    <attribute name="type" value="int" id="771" addr="0x6ac01d7c0" />
+                    <attribute name="sym_name" value="TopAbs_VERTEX" id="772" addr="0x6ac01d7c0" />
+                    <attribute name="sym_overname" value="__SWIG_0" id="773" addr="0x6ac01d7c0" />
+                    <attribute name="feature_immutable" value="1" id="774" addr="0x6ac01d7c0" />
+                    <attribute name="sym_symtab" value="0x6ac0009c0" id="775" addr="0x6ac0009c0" />
+                    <attribute name="value" value="TopAbs_VERTEX" id="776" addr="0x6ac01d7c0" />
+                    <attribute name="enumvalueex" value="TopAbs_EDGE + 1" id="777" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </enumitem>
+        </enum>
+        <class id="778" addr="0x6ac01b380">
+            <attributelist id="779" addr="0x6ac01b380">
+                <attribute name="typescope" value="0x6ac01c8a0" id="780" addr="0x6ac01c8a0" />
+                <attribute name="kind" value="class" id="781" addr="0x6ac01d7c0" />
+                <attribute name="sym_name" value="TopoDS_Shape" id="782" addr="0x6ac01d7c0" />
+                <attribute name="allocate_copy_constructor" value="1" id="783" addr="0x6ac01d7c0" />
+                <attribute name="sym_overname" value="__SWIG_0" id="784" addr="0x6ac01d7c0" />
+                <attribute name="allocate_public_constructor" value="1" id="785" addr="0x6ac01d7c0" />
+                <attribute name="allocate_default_destructor" value="1" id="786" addr="0x6ac01d7c0" />
+                <attribute name="module" value="test_minimal" id="787" addr="0x6ac018000" />
+                <attribute name="allows_typedef" value="1" id="788" addr="0x6ac01d7c0" />
+                <attribute name="allocate_visit" value="1" id="789" addr="0x6ac01d7c0" />
+                <attribute name="allocate_default_constructor" value="1" id="790" addr="0x6ac01d7c0" />
+                <attribute name="allocate_has_constructor" value="1" id="791" addr="0x6ac01d7c0" />
+                <attribute name="sym_symtab" value="0x6ac0009c0" id="792" addr="0x6ac0009c0" />
+                <attribute name="symtab" value="0x6ac01b440" id="793" addr="0x6ac01b440" />
+                <attribute name="name" value="TopoDS_Shape" id="794" addr="0x6ac01d7c0" />
+                <attribute name="typepass_visit" value="1" id="795" addr="0x6ac01d7c0" />
+                <attribute name="has_destructor" value="1" id="796" addr="0x6ac01d7c0" />
+                <attribute name="allocate_has_destructor" value="1" id="797" addr="0x6ac01d7c0" />
+            </attributelist>
+
+            <access id="798" addr="0x6ac01b4e0">
+                <attributelist id="799" addr="0x6ac01b4e0">
+                    <attribute name="kind" value="public" id="800" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </access>
+            <constructor id="801" addr="0x6ac01b600">
+                <attributelist id="802" addr="0x6ac01b600">
+                    <attribute name="name" value="TopoDS_Shape" id="803" addr="0x6ac01d7c0" />
+                    <attribute name="ismember" value="1" id="804" addr="0x6ac01d7c0" />
+                    <attribute name="sym_name" value="TopoDS_Shape" id="805" addr="0x6ac01d7c0" />
+                    <attribute name="feature_new" value="1" id="806" addr="0x6ac01d7c0" />
+                    <attribute name="sym_overname" value="__SWIG_0" id="807" addr="0x6ac01d7c0" />
+                    <attribute name="decl" value="f()." id="808" addr="0x6ac01d7c0" />
+                    <attribute name="sym_symtab" value="0x6ac01b440" id="809" addr="0x6ac01b440" />
+                    <attribute name="access" value="public" id="810" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </constructor>
+            <cdecl id="811" addr="0x6ac01b7c0">
+                <attributelist id="812" addr="0x6ac01b7c0">
+                    <attribute name="type" value="bool" id="813" addr="0x6ac01d7c0" />
+                    <attribute name="name" value="IsNull" id="814" addr="0x6ac01d7c0" />
+                    <attribute name="ismember" value="1" id="815" addr="0x6ac01d7c0" />
+                    <attribute name="sym_name" value="IsNull" id="816" addr="0x6ac01d7c0" />
+                    <attribute name="sym_overname" value="__SWIG_0" id="817" addr="0x6ac01d7c0" />
+                    <attribute name="decl" value="q(const).f()." id="818" addr="0x6ac01d7c0" />
+                    <attribute name="kind" value="function" id="819" addr="0x6ac01d7c0" />
+                    <attribute name="sym_symtab" value="0x6ac01b440" id="820" addr="0x6ac01b440" />
+                    <attribute name="access" value="public" id="821" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </cdecl>
+            <cdecl id="822" addr="0x6ac01b9e0">
+                <attributelist id="823" addr="0x6ac01b9e0">
+                    <attribute name="type" value="TopAbs_ShapeEnum" id="824" addr="0x6ac01d7c0" />
+                    <attribute name="name" value="ShapeType" id="825" addr="0x6ac01d7c0" />
+                    <attribute name="ismember" value="1" id="826" addr="0x6ac01d7c0" />
+                    <attribute name="sym_name" value="ShapeType" id="827" addr="0x6ac01d7c0" />
+                    <attribute name="sym_overname" value="__SWIG_0" id="828" addr="0x6ac01d7c0" />
+                    <attribute name="decl" value="q(const).f()." id="829" addr="0x6ac01d7c0" />
+                    <attribute name="kind" value="function" id="830" addr="0x6ac01d7c0" />
+                    <attribute name="sym_symtab" value="0x6ac01b440" id="831" addr="0x6ac01b440" />
+                    <attribute name="access" value="public" id="832" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </cdecl>
+            <access id="833" addr="0x6ac01d500">
+                <attributelist id="834" addr="0x6ac01d500">
+                    <attribute name="kind" value="public" id="835" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </access>
+            <destructor id="836" addr="0x6ac01d1a0">
+                <attributelist id="837" addr="0x6ac01d1a0">
+                    <attribute name="name" value="~TopoDS_Shape" id="838" addr="0x6ac01d7c0" />
+                    <attribute name="ismember" value="1" id="839" addr="0x6ac01d7c0" />
+                    <attribute name="sym_name" value="~TopoDS_Shape" id="840" addr="0x6ac01d7c0" />
+                    <attribute name="sym_overname" value="__SWIG_0" id="841" addr="0x6ac01d7c0" />
+                    <attribute name="decl" value="f()." id="842" addr="0x6ac01d7c0" />
+                    <attribute name="sym_symtab" value="0x6ac01b440" id="843" addr="0x6ac01b440" />
+                    <attribute name="access" value="public" id="844" addr="0x6ac01d7c0" />
+                </attributelist>
+             
+            </destructor>
+        </class>
+    </include>
+</top>

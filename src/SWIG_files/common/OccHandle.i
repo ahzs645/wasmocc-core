@@ -55,148 +55,50 @@ template <typename T> class handle{};
 
 #define DEFINE_STANDARD_HANDLE(C1,C2)
 
-// global counter for dbug (enabled using DEBUG_MEMORY flag)
-#ifdef DEBUG_MEMORY
-%inline %{
-    static int handle_creation_count = 0;
-    static int handle_deletion_count = 0;
-
-    void reset_handle_counters() {
-        handle_creation_count = 0;
-        handle_deletion_count = 0;
-    }
-
-    void print_handle_stats() {
-        printf("Handles created: %d, deleted: %d, delta: %d\n",
-               handle_creation_count, handle_deletion_count,
-               handle_creation_count - handle_deletion_count);
-    }
-%}
-#endif
-
 %define WRAP_OCC_TRANSIENT(CONST, TYPE)
 
 %typemap(out) opencascade::handle<TYPE> {
-  TYPE * presult = nullptr;
-  if (!$1.IsNull()) {
-    presult = $1.get();
-    if (presult) {
-      presult->IncrementRefCounter();
-#ifdef DEBUG_MEMORY
-      handle_creation_count++;
-#endif
-    }
-  }
-  PyObject * obj = SWIG_NewPointerObj(%as_voidptr(presult), $descriptor(TYPE *), SWIG_POINTER_OWN);
-  if (!obj && presult) {
-    presult->DecrementRefCounter();
-    SWIG_fail;
-  }
-  %set_output(obj);
+  TYPE * presult = !$1.IsNull() ? $1.get() : 0;
+  if (presult) presult->IncrementRefCounter();
+  %set_output(SWIG_NewPointerObj(%as_voidptr(presult), $descriptor(TYPE *), SWIG_POINTER_OWN));
 }
 
 %typemap(out) Handle_ ## TYPE {
-  TYPE * presult = nullptr;
-  if (!$1.IsNull()) {
-    presult = $1.get();
-    if (presult) {
-      presult->IncrementRefCounter();
-#ifdef DEBUG_MEMORY
-      handle_creation_count++;
-#endif
-    }
-  }
-  PyObject * obj = SWIG_NewPointerObj(%as_voidptr(presult), $descriptor(TYPE *), SWIG_POINTER_OWN);
-  if (!obj && presult) {
-    presult->DecrementRefCounter();
-    SWIG_fail;
-  }
-  %set_output(obj);
+  TYPE * presult = !$1.IsNull() ? $1.get() : 0;
+  if (presult) presult->IncrementRefCounter();
+  %set_output(SWIG_NewPointerObj(%as_voidptr(presult), $descriptor(TYPE *), SWIG_POINTER_OWN));
 }
 
-// avoid useless copy for const objects
 %typemap(out) CONST TYPE {
-  TYPE * presult = new TYPE(const_cast< CONST TYPE& >($1));
-  if (presult) {
-      presult->IncrementRefCounter();
-#ifdef DEBUG_MEMORY
-      handle_creation_count++;
-#endif
-    }
-    PyObject * obj = SWIG_NewPointerObj(%as_voidptr(presult), $descriptor(TYPE *), SWIG_POINTER_OWN);
-    if (!obj && presult) {
-      presult->DecrementRefCounter();
-      SWIG_fail;
-    }
-    %set_output(obj);
+  TYPE * presult = new TYPE(static_cast< CONST TYPE& >($1));
+  presult->IncrementRefCounter();
+  %set_output(SWIG_NewPointerObj(%as_voidptr(presult), $descriptor(TYPE *), SWIG_POINTER_OWN));
 }
-
 
 %typemap(out) CONST opencascade::handle<TYPE>& {
-  TYPE * presult = nullptr;
-  if ($1 && !$1->IsNull()) {
-    presult = $1->get();
-    if (presult) {
-      presult->IncrementRefCounter();
-#ifdef DEBUG_MEMORY
-      handle_creation_count++;
-#endif
-    }
-  }
-  PyObject * obj = SWIG_NewPointerObj(%as_voidptr(presult), $descriptor(TYPE *), SWIG_POINTER_OWN);
-  if (!obj && presult) {
-    presult->DecrementRefCounter();
-    SWIG_fail;
-  }
-  %set_output(obj);
+  TYPE * presult = !$1->IsNull() ? $1->get() : 0;
+  if (presult) presult->IncrementRefCounter();
+  %set_output(SWIG_NewPointerObj(%as_voidptr(presult), $descriptor(TYPE *), SWIG_POINTER_OWN));
 }
 
 %typemap(out) CONST Handle_ ## TYPE& {
-  TYPE * presult = nullptr;
-  if ($1 && !$1->IsNull()) {
-    presult = $1->get();
-    if (presult) {
-      presult->IncrementRefCounter();
-#ifdef DEBUG_MEMORY
-      handle_creation_count++;
-#endif
-    }
-  }
-  PyObject * obj = SWIG_NewPointerObj(%as_voidptr(presult), $descriptor(TYPE *), SWIG_POINTER_OWN);
-  if (!obj && presult) {
-    presult->DecrementRefCounter();
-    SWIG_fail;
-  }
-  %set_output(obj);
+  TYPE * presult = !$1->IsNull() ? $1->get() : 0;
+  if (presult) presult->IncrementRefCounter();
+  %set_output(SWIG_NewPointerObj(%as_voidptr(presult), $descriptor(TYPE *), SWIG_POINTER_OWN));
 }
 
 %typemap(out) CONST TYPE&, CONST TYPE* {
-  if ($1) {
-    // check that object is not on the stack
-    $1->IncrementRefCounter();
-#ifdef DEBUG_MEMORY
-    handle_creation_count++;
-#endif
-  }
-  PyObject * obj = SWIG_NewPointerObj(%as_voidptr($1), $descriptor(TYPE *), SWIG_POINTER_OWN);
-  if (!obj && $1) {
-    $1->DecrementRefCounter();
-    SWIG_fail;
-  }
-  %set_output(obj);
+  if ($1) $1->IncrementRefCounter();
+  %set_output(SWIG_NewPointerObj(%as_voidptr($1), $descriptor(TYPE *), SWIG_POINTER_OWN));
 }
 
-%typemap(in) opencascade::handle<TYPE> (void *argp, int res = 0) {
+%typemap(in) opencascade::handle< TYPE > (void *argp, int res = 0) {
   int newmem = 0;
   res = SWIG_ConvertPtrAndOwn($input, &argp, $descriptor(TYPE *), %convertptr_flags, &newmem);
   if (!SWIG_IsOK(res)) {
     %argument_fail(res, "$type", $symname, $argnum);
   }
-  if (argp) {
-    $1 = opencascade::handle< TYPE >(%reinterpret_cast(argp, TYPE*));
-  } else {
-    $1 = opencascade::handle< TYPE >();  // explicit null Handle
-  }
+  if (argp) $1 = opencascade::handle< TYPE >(%reinterpret_cast(argp, TYPE*));
 }
 
 // shared_ptr by reference
@@ -206,12 +108,8 @@ template <typename T> class handle{};
   if (!SWIG_IsOK(res)) {
     %argument_fail(res, "$type", $symname, $argnum);
   }
-  if (argp) {
-    TYPE* typed_ptr = %reinterpret_cast(argp, TYPE*);
-    if (typed_ptr) {
-      tempshared = opencascade::handle< TYPE >(typed_ptr);
-    }
-  }
+
+  if (argp) tempshared = opencascade::handle< TYPE >(%reinterpret_cast(argp, TYPE*));
   $1 = &tempshared;
 }
 
@@ -223,81 +121,9 @@ template <typename T> class handle{};
     %argument_fail(res, "$type", $symname, $argnum);
   }
 
-  if (argp) {
-    TYPE* typed_ptr = %reinterpret_cast(argp, TYPE*);
-    if (typed_ptr) {
-      tempshared = opencascade::handle< TYPE >(typed_ptr);
-    }
-  }
+  if (argp) tempshared = opencascade::handle< TYPE >(%reinterpret_cast(argp, TYPE*));
   $1 = &tempshared;
 }
-
-// HANDLE REFERENCE PARAMETER HANDLING
-// ====================================
-// These typemaps handle the special case where OpenCASCADE functions take
-// handle<T>& parameters that they modify in-place. In C++, these modifications
-// affect the passed handle directly, but in Python we need to return the
-// modified handle as a return value.
-//
-// Example C++ function:
-//   void GeomLib::ExtendCurveToPoint(opencascade::handle<Geom_BoundedCurve>& Curve, ...)
-//
-// Desired Python interface:
-//   modified_curve = GeomLib_ExtendCurveToPoint(original_curve, ...)
-
-// CONST REFERENCE TYPEMAP - Do nothing for const references
-// ----------------------------------------------------------
-// Const references cannot be modified by the function, so we don't need
-// to return them. This empty typemap ensures that const handle<T>& parameters
-// are treated as input-only parameters.
-// This typemap has higher priority than the non-const version below.
-%typemap(argout) const opencascade::handle<TYPE> & {
-  // Intentionally empty - const references are read-only parameters
-  // Example: GeomAPI_Interpolate(const handle<TColgp_HArray1OfPnt>& Points, ...)
-  //          The Points parameter is input-only and won't be returned
-}
-
-// NON-CONST REFERENCE TYPEMAP - Return the modified handle
-// ---------------------------------------------------------
-// Non-const references can be modified by the function. This typemap
-// extracts the modified handle and returns it to Python, replacing
-// the default void return value.
-%typemap(argout) opencascade::handle<TYPE> & {
-  TYPE * presult = nullptr;
-
-  // Check if the handle is valid (not null)
-  if ($1 && !$1->IsNull()) {
-    // Extract the raw pointer from the handle using get()
-    // CRITICAL: We must use get() to retrieve the managed object pointer,
-    // not &$1 which would give us the address of the handle itself
-    presult = $1->get();
-
-    if (presult) {
-      // Increment reference counter to prevent the object from being
-      // deleted when the C++ handle goes out of scope
-      // This ensures Python owns a valid reference to the object
-      presult->IncrementRefCounter();
-
-#ifdef DEBUG_MEMORY
-      // Track handle creation for memory debugging
-      handle_creation_count++;
-#endif
-    }
-  }
-
-  // Replace the default void return value with our handle
-  // Py_XDECREF safely decrements the reference count of the old result (if any)
-  Py_XDECREF($result);
-
-  // Create a new Python object wrapping the modified handle
-  // SWIGTYPE_p_##TYPE is the SWIG type descriptor for this specific type
-  // SWIG_POINTER_OWN tells SWIG that Python owns this object and should
-  // decrement its reference count when the Python object is garbage collected
-  $result = SWIG_NewPointerObj(SWIG_as_voidptr(presult), SWIGTYPE_p_ ## TYPE, SWIG_POINTER_OWN);
-}
-
-// Note: Similar typemaps should be added for Handle_TYPE & syntax if needed
-// for backward compatibility with older OpenCASCADE code
 
 %typemap(typecheck,precedence=SWIG_TYPECHECK_POINTER,noblock=1)
                       TYPE CONST,
@@ -308,8 +134,7 @@ template <typename T> class handle{};
                       CONST opencascade::handle<TYPE> &,
                       CONST opencascade::handle<TYPE> *,
                       CONST opencascade::handle<TYPE> *& {
-  void *ptr = 0;
-  int res = SWIG_ConvertPtr($input, &ptr, $descriptor(TYPE *), 0);
+  int res = SWIG_ConvertPtr($input, 0, $descriptor(TYPE *), 0);
   $1 = SWIG_CheckState(res);
 }
 
@@ -341,50 +166,24 @@ typedef opencascade::handle< TYPE > Handle_ ## TYPE;
 WRAP_OCC_TRANSIENT(SWIGEMPTYHACK, TYPE)
 WRAP_OCC_TRANSIENT(const, TYPE)
 
-%feature("unref") TYPE %{
-  if($this) {
-#ifdef DEBUG_MEMORY
-    handle_deletion_count++;
-#endif
-    if($this->DecrementRefCounter() == 0) {
-      $this->Delete();
-    }
-  }
-%}
+%feature("unref") TYPE "if($this && $this->DecrementRefCounter()==0) delete $this;"
 
 %inline %{
     opencascade::handle<TYPE> Handle_ ## TYPE ## _Create() {
         return opencascade::handle<TYPE>();
     }
 
-    opencascade::handle<TYPE> Handle_ ## TYPE ## _DownCast(const opencascade::handle<Standard_Transient>& t) {
-        if (t.IsNull()) {
-            return opencascade::handle<TYPE>();
-        }
-
+    opencascade::handle<TYPE>  Handle_ ## TYPE ## _DownCast(const opencascade::handle<Standard_Transient>& t) {
         opencascade::handle<TYPE> downcasted_handle = opencascade::handle<TYPE>::DownCast(t);
         if (downcasted_handle.IsNull()) {
-            // Plus d'information dans l'erreur
-            PyErr_Format(PyExc_TypeError,
-                        "Failed to downcast %s to %s",
-                        t->DynamicType()->Name(),
-                        #TYPE);
-            return opencascade::handle<TYPE>();
+            PyErr_SetString(PyExc_RuntimeError, "Failed to downcast to TYPE.");
+            return nullptr;
         }
         return downcasted_handle;
     }
 
     bool Handle_ ## TYPE ## _IsNull(const opencascade::handle<TYPE> & t) {
         return t.IsNull();
-    }
-
-    void Handle_ ## TYPE ## _ForceRelease(opencascade::handle<TYPE> & t) {
-        t.Nullify();
-    }
-
-    int Handle_ ## TYPE ## _GetRefCount(const opencascade::handle<TYPE> & t) {
-        if (t.IsNull()) return 0;
-        return t->GetRefCount();
     }
 %}
 

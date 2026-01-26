@@ -22,7 +22,6 @@ import math
 import os
 import sys
 import time
-from typing import Any, Callable, List, Optional, Tuple, Union
 
 import OCC
 from OCC.Core.Aspect import Aspect_GFM_VER
@@ -40,14 +39,12 @@ from OCC.Core.BRepBuilderAPI import (
     BRepBuilderAPI_MakeFace,
 )
 from OCC.Core.TopAbs import (
-    TopAbs_VERTEX,
-    TopAbs_EDGE,
-    TopAbs_WIRE,
     TopAbs_FACE,
+    TopAbs_EDGE,
+    TopAbs_VERTEX,
     TopAbs_SHELL,
     TopAbs_SOLID,
 )
-from OCC.Core.GeomAbs import GeomAbs_G2
 from OCC.Core.Geom import Geom_Curve, Geom_Surface
 from OCC.Core.Geom2d import Geom2d_Curve
 from OCC.Core.Visualization import Display3d
@@ -90,12 +87,7 @@ from OCC.Core.Graphic3d import (
     Graphic3d_GraduatedTrihedron,
     Graphic3d_NameOfMaterial,
 )
-from OCC.Core.Aspect import (
-    Aspect_TOTP_RIGHT_LOWER,
-    Aspect_FM_STRETCH,
-    Aspect_FM_NONE,
-    Aspect_FillMethod,
-)
+from OCC.Core.Aspect import Aspect_TOTP_RIGHT_LOWER, Aspect_FM_STRETCH, Aspect_FM_NONE
 
 if sys.platform == "win32":
     if "CASROOT" in os.environ:
@@ -121,11 +113,11 @@ if sys.platform == "win32":
             os.environ["CASROOT"] = casroot_path
 
 
-def rgb_color(r: float, g: float, b: float) -> Quantity_Color:
+def rgb_color(r, g, b):
     return Quantity_Color(r, g, b, Quantity_TOC_RGB)
 
 
-def get_color_from_name(color_name: str) -> Quantity_Color:
+def get_color_from_name(color_name):
     """from the string 'WHITE', returns Quantity_Color
     WHITE.
     color_name is the color name, case insensitive.
@@ -142,24 +134,14 @@ def get_color_from_name(color_name: str) -> Quantity_Color:
     return Quantity_Color(color_num)
 
 
-TOPOLOGY_MODES = itertools.cycle(
-    [TopAbs_SOLID, TopAbs_SHELL, TopAbs_FACE, TopAbs_WIRE, TopAbs_EDGE, TopAbs_VERTEX]
+# some thing we'll need later
+modes = itertools.cycle(
+    [TopAbs_FACE, TopAbs_EDGE, TopAbs_VERTEX, TopAbs_SHELL, TopAbs_SOLID]
 )
 
 
 class Viewer3d(Display3d):
-    """
-    A 3D viewer for pythonOCC.
-
-    This class provides a 3D viewer for displaying OpenCASCADE shapes.
-    It is based on the `OCC.Core.Visualization.Display3d` class and provides
-    a higher-level API for interacting with the viewer.
-    """
-
-    def __init__(self) -> None:
-        """
-        Initializes the Viewer3d.
-        """
+    def __init__(self):
         Display3d.__init__(self)
         self._parent = None  # the parent opengl GUI container
 
@@ -175,93 +157,48 @@ class Viewer3d(Display3d):
         self.default_drawer = None
         self._is_offscreen = None
 
-        self.selected_shapes: List[AIS_Shape] = []
-        self._select_callbacks: List[Callable] = []
-        self._overlay_items: List[Any] = []
+        self.selected_shapes = []
+        self._select_callbacks = []
+        self._overlay_items = []
 
-        self._window_handle: Optional[Any] = None
+        self._window_handle = None
 
-    def get_parent(self) -> Any:
-        """
-        Returns the parent of the viewer.
-
-        Returns:
-            The parent of the viewer.
-        """
+    def get_parent(self):
         return self._parent
 
-    def register_overlay_item(self, overlay_item: Any) -> None:
-        """
-        Registers an overlay item to be drawn on top of the 3D view.
-
-        Args:
-            overlay_item: The overlay item to register.
-        """
+    def register_overlay_item(self, overlay_item):
         self._overlay_items.append(overlay_item)
         self.View.MustBeResized()
         self.View.Redraw()
 
-    def register_select_callback(self, callback: Callable) -> None:
-        """
-        Adds a callback that will be called each time a shape is selected.
-
-        Args:
-            callback: The callback function to register. The callback will be
-                called with the selected shapes as argument.
-        """
+    def register_select_callback(self, callback):
+        """Adds a callback that will be called each time a shape s selected"""
         if not callable(callback):
             raise AssertionError("You must provide a callable to register the callback")
         self._select_callbacks.append(callback)
 
-    def unregister_callback(self, callback: Callable) -> None:
-        """
-        Remove a callback from the callback list.
-
-        Args:
-            callback: The callback function to unregister.
-        """
+    def unregister_callback(self, callback):
+        """Remove a callback from the callback list"""
         if callback not in self._select_callbacks:
             raise AssertionError("This callback is not registered")
         self._select_callbacks.remove(callback)
 
-    def MoveTo(self, X: int, Y: int) -> None:
-        """
-        Moves the mouse to the given coordinates.
-
-        Args:
-            X (int): The x-coordinate.
-            Y (int): The y-coordinate.
-        """
+    def MoveTo(self, X, Y):
         self.Context.MoveTo(X, Y, self.View, True)
 
-    def FitAll(self) -> None:
-        """
-        Fits all objects in the view.
-        """
+    def FitAll(self):
         self.View.ZFitAll()
         self.View.FitAll()
 
     def Create(
         self,
-        window_handle: Optional[Any] = None,
-        parent: Optional[Any] = None,
-        create_default_lights: bool = True,
-        draw_face_boundaries: bool = True,
-        phong_shading: bool = True,
-        display_glinfo: bool = True,
-    ) -> None:
-        """
-        Creates the viewer.
-
-        Args:
-            window_handle: The handle of the window to create the viewer in.
-                If None, an offscreen renderer will be created.
-            parent: The parent of the viewer.
-            create_default_lights (bool): Whether to create default lights.
-            draw_face_boundaries (bool): Whether to draw face boundaries.
-            phong_shading (bool): Whether to use Phong shading.
-            display_glinfo (bool): Whether to display OpenGL information.
-        """
+        window_handle=None,
+        parent=None,
+        create_default_lights=True,
+        draw_face_boundaries=True,
+        phong_shading=True,
+        display_glinfo=True,
+    ):
         self._window_handle = window_handle
         self._parent = parent
 
@@ -285,8 +222,6 @@ class Viewer3d(Display3d):
         # draw black contour edges, like other famous CAD packages
         if draw_face_boundaries:
             self.default_drawer.SetFaceBoundaryDraw(True)
-            # Don't draw seam edges
-            self.default_drawer.SetFaceBoundaryUpperContinuity(GeomAbs_G2)
 
         # turn up tessellation defaults, which are too conversative...
         chord_dev = self.default_drawer.MaximalChordialDeviation() / 10.0
@@ -299,123 +234,70 @@ class Viewer3d(Display3d):
         # turn self._inited flag to True
         self._inited = True
 
-    def OnResize(self) -> None:
-        """
-        Called when the view is resized.
-        """
+    def OnResize(self):
         self.View.MustBeResized()
 
-    def ResetView(self) -> None:
-        """
-        Resets the view.
-        """
+    def ResetView(self):
         self.View.Reset()
 
-    def Repaint(self) -> None:
-        """
-        Repaints the view.
-        """
+    def Repaint(self):
         self.Viewer.Redraw()
 
-    def SetModeWireFrame(self) -> None:
-        """
-        Sets the display mode to wireframe.
-        """
+    def SetModeWireFrame(self):
         self.View.SetComputedMode(False)
         self.Context.SetDisplayMode(AIS_WireFrame, True)
 
-    def SetModeShaded(self) -> None:
-        """
-        Sets the display mode to shaded.
-        """
+    def SetModeShaded(self):
         self.View.SetComputedMode(False)
         self.Context.SetDisplayMode(AIS_Shaded, True)
 
-    def SetModeHLR(self) -> None:
-        """
-        Sets the display mode to hidden line removal.
-        """
+    def SetModeHLR(self):
         self.View.SetComputedMode(True)
 
-    def SetOrthographicProjection(self) -> None:
-        """
-        Sets the projection to orthographic.
-        """
+    def SetOrthographicProjection(self):
         self.camera.SetProjectionType(Graphic3d_Camera.Projection_Orthographic)
 
-    def SetPerspectiveProjection(self) -> None:
-        """
-        Sets the projection to perspective.
-        """
+    def SetPerspectiveProjection(self):
         self.camera.SetProjectionType(Graphic3d_Camera.Projection_Perspective)
 
-    def View_Top(self) -> None:
-        """
-        Sets the view to top.
-        """
+    def View_Top(self):
         self.View.SetProj(V3d_Zpos)
 
-    def View_Bottom(self) -> None:
-        """
-        Sets the view to bottom.
-        """
+    def View_Bottom(self):
         self.View.SetProj(V3d_Zneg)
 
-    def View_Left(self) -> None:
-        """
-        Sets the view to left.
-        """
+    def View_Left(self):
         self.View.SetProj(V3d_Xneg)
 
-    def View_Right(self) -> None:
-        """
-        Sets the view to right.
-        """
+    def View_Right(self):
         self.View.SetProj(V3d_Xpos)
 
-    def View_Front(self) -> None:
-        """
-        Sets the view to front.
-        """
+    def View_Front(self):
         self.View.SetProj(V3d_Yneg)
 
-    def View_Rear(self) -> None:
-        """
-        Sets the view to rear.
-        """
+    def View_Rear(self):
         self.View.SetProj(V3d_Ypos)
 
-    def View_Iso(self) -> None:
-        """
-        Sets the view to isometric.
-        """
+    def View_Iso(self):
         self.View.SetProj(V3d_XposYnegZpos)
 
-    def EnableTextureEnv(self, name_of_texture: int = Graphic3d_NOT_ENV_CLOUDS) -> None:
-        """
-        Enables environment mapping.
-
-        Args:
-            name_of_texture: The name of the texture to use. Possible values
-                are:
-                - Graphic3d_NOT_ENV_CLOUDS
-                - Graphic3d_NOT_ENV_CV
-                - Graphic3d_NOT_ENV_MEDIT
-                - Graphic3d_NOT_ENV_PEARL
-                - Graphic3d_NOT_ENV_SKY1
-                - Graphic3d_NOT_ENV_SKY2
-                - Graphic3d_NOT_ENV_LINES
-                - Graphic3d_NOT_ENV_ROAD
-                - Graphic3d_NOT_ENV_UNKNOWN
+    def EnableTextureEnv(self, name_of_texture=Graphic3d_NOT_ENV_CLOUDS):
+        """enable environment mapping. Possible modes are
+        Graphic3d_NOT_ENV_CLOUDS
+        Graphic3d_NOT_ENV_CV
+        Graphic3d_NOT_ENV_MEDIT
+        Graphic3d_NOT_ENV_PEARL
+        Graphic3d_NOT_ENV_SKY1
+        Graphic3d_NOT_ENV_SKY2
+        Graphic3d_NOT_ENV_LINES
+        Graphic3d_NOT_ENV_ROAD
+        Graphic3d_NOT_ENV_UNKNOWN
         """
         texture_env = Graphic3d_TextureEnv(name_of_texture)
         self.View.SetTextureEnv(texture_env)
         self.View.Redraw()
 
-    def DisableTextureEnv(self) -> None:
-        """
-        Disables environment mapping.
-        """
+    def DisableTextureEnv(self):
         a_null_texture = Handle_Graphic3d_TextureEnv_Create()
         self.View.SetTextureEnv(
             a_null_texture
@@ -424,29 +306,26 @@ class Viewer3d(Display3d):
 
     def SetRenderingParams(
         self,
-        Method: int = Graphic3d_RM_RASTERIZATION,
-        RaytracingDepth: int = 3,
-        IsShadowEnabled: bool = True,
-        IsReflectionEnabled: bool = False,
-        IsAntialiasingEnabled: bool = False,
-        IsTransparentShadowEnabled: bool = False,
-        StereoMode: int = Graphic3d_StereoMode_QuadBuffer,
-        AnaglyphFilter: "Graphic3d_RenderingParams.Anaglyph" = Graphic3d_RenderingParams.Anaglyph_RedCyan_Optimized,
-        ToReverseStereo: bool = False,
-    ) -> None:
-        """
-        Sets the rendering parameters.
-
-        Args:
-            Method: The rendering method to use.
-            RaytracingDepth (int): The ray tracing depth.
-            IsShadowEnabled (bool): Whether to enable shadows.
-            IsReflectionEnabled (bool): Whether to enable reflections.
-            IsAntialiasingEnabled (bool): Whether to enable anti-aliasing.
-            IsTransparentShadowEnabled (bool): Whether to enable transparent shadows.
-            StereoMode: The stereo mode to use.
-            AnaglyphFilter: The anaglyph filter to use.
-            ToReverseStereo (bool): Whether to reverse stereo.
+        Method=Graphic3d_RM_RASTERIZATION,
+        RaytracingDepth=3,
+        IsShadowEnabled=True,
+        IsReflectionEnabled=False,
+        IsAntialiasingEnabled=False,
+        IsTransparentShadowEnabled=False,
+        StereoMode=Graphic3d_StereoMode_QuadBuffer,
+        AnaglyphFilter=Graphic3d_RenderingParams.Anaglyph_RedCyan_Optimized,
+        ToReverseStereo=False,
+    ):
+        """Default values are :
+        Method=Graphic3d_RM_RASTERIZATION,
+        RaytracingDepth=3,
+        IsShadowEnabled=True,
+        IsReflectionEnabled=False,
+        IsAntialiasingEnabled=False,
+        IsTransparentShadowEnabled=False,
+        StereoMode=Graphic3d_StereoMode_QuadBuffer,
+        AnaglyphFilter=Graphic3d_RenderingParams.Anaglyph_RedCyan_Optimized,
+        ToReverseStereo=False)
         """
         self.ChangeRenderingParams(
             Method,
@@ -460,19 +339,14 @@ class Viewer3d(Display3d):
             ToReverseStereo,
         )
 
-    def SetRasterizationMode(self) -> None:
-        """
-        Sets the rendering mode to rasterization.
+    def SetRasterizationMode(self):
+        """to enable rasterization mode, just call the SetRenderingParams
+        with default values
         """
         self.SetRenderingParams()
 
-    def SetRaytracingMode(self, depth: int = 3) -> None:
-        """
-        Enables the raytracing mode.
-
-        Args:
-            depth (int): The ray tracing depth.
-        """
+    def SetRaytracingMode(self, depth=3):
+        """enables the raytracing mode"""
         self.SetRenderingParams(
             Method=Graphic3d_RM_RAYTRACING,
             RaytracingDepth=depth,
@@ -482,26 +356,15 @@ class Viewer3d(Display3d):
             IsTransparentShadowEnabled=True,
         )
 
-    def ExportToImage(self, image_filename: str) -> None:
-        """
-        Exports the view to an image file.
-
-        Args:
-            image_filename (str): The name of the image file.
-        """
+    def ExportToImage(self, image_filename):
         self.View.Dump(image_filename)
 
-    def display_graduated_trihedron(self) -> None:
-        """
-        Displays a graduated trihedron.
-        """
+    def display_graduated_trihedron(self):
         a_trihedron_data = Graphic3d_GraduatedTrihedron()
         self.View.GraduatedTrihedronDisplay(a_trihedron_data)
 
-    def display_triedron(self) -> None:
-        """
-        Shows a black triedron in lower right corner.
-        """
+    def display_triedron(self):
+        """Show a black triedron in lower right corner"""
         self.View.TriedronDisplay(
             Aspect_TOTP_RIGHT_LOWER,
             Quantity_Color(Quantity_NOC_BLACK),
@@ -509,36 +372,17 @@ class Viewer3d(Display3d):
             V3d_ZBUFFER,
         )
 
-    def hide_triedron(self) -> None:
-        """
-        Hides the triedron.
-        """
+    def hide_triedron(self):
+        """Show a black triedron in lower right corner"""
         self.View.TriedronErase()
 
-    def set_bg_gradient_color(
-        self,
-        color1: Union[List[float], Quantity_Color],
-        color2: Union[List[float], Quantity_Color],
-        fill_method: Aspect_FillMethod = Aspect_GFM_VER,
-    ) -> None:
-        """
-        Sets a background vertical gradient color.
-
-        Args:
-            color1: The first color. Can be a list of 3 floats (R, G, B) or a
-                Quantity_Color.
-            color2: The second color. Can be a list of 3 floats (R, G, B) or a
-                Quantity_Color.
-            fill_method: The fill method to use. Can be one of:
-                - Aspect_GFM_NONE
-                - Aspect_GFM_HOR
-                - Aspect_GFM_VER
-                - Aspect_GFM_DIAG1
-                - Aspect_GFM_DIAG2
-                - Aspect_GFM_CORNER1
-                - Aspect_GFM_CORNER2
-                - Aspect_GFM_CORNER3
-                - Aspect_GFM_CORNER4
+    def set_bg_gradient_color(self, color1, color2, fill_method=Aspect_GFM_VER):
+        """set a bg vertical gradient color.
+        color1 is [R1, G1, B1], each being bytes or an instance of Quantity_Color
+        color2 is [R2, G2, B2], each being bytes or an instance of Quantity_Color
+        fill_method is one of Aspect_GFM_VER value Aspect_GFM_NONE, Aspect_GFM_HOR,
+        Aspect_GFM_VER, Aspect_GFM_DIAG1, Aspect_GFM_DIAG2, Aspect_GFM_CORNER1, Aspect_GFM_CORNER2,
+        Aspect_GFM_CORNER3, Aspect_GFM_CORNER4
         """
         if isinstance(color1, list) and isinstance(color2, list):
             R1, G1, B1 = color1
@@ -553,14 +397,8 @@ class Viewer3d(Display3d):
             )
         self.View.SetBgGradientColors(color1, color2, fill_method, True)
 
-    def SetBackgroundImage(self, image_filename: str, stretch: bool = True) -> None:
-        """
-        Displays a background image (jpg, png etc.).
-
-        Args:
-            image_filename (str): The name of the image file.
-            stretch (bool): Whether to stretch the image to fit the view.
-        """
+    def SetBackgroundImage(self, image_filename, stretch=True):
+        """displays a background image (jpg, png etc.)"""
         if not os.path.isfile(image_filename):
             raise IOError(f"image file {image_filename} not found.")
         if stretch:
@@ -568,20 +406,8 @@ class Viewer3d(Display3d):
         else:
             self.View.SetBackgroundImage(image_filename, Aspect_FM_NONE, True)
 
-    def DisplayVector(
-        self, vec: gp_Vec, pnt: gp_Pnt, update: bool = False
-    ) -> Optional[Graphic3d_Structure]:
-        """
-        Displays a vector as an arrow.
-
-        Args:
-            vec (gp_Vec): The vector to display.
-            pnt (gp_Pnt): The starting point of the vector.
-            update (bool): Whether to update the view.
-
-        Returns:
-            The created structure.
-        """
+    def DisplayVector(self, vec, pnt, update=False):
+        """displays a vector as an arrow"""
         if self._inited:
             aStructure = Graphic3d_Structure(self.struc_mgr)
 
@@ -602,30 +428,20 @@ class Viewer3d(Display3d):
             if update:
                 self.Repaint()
             return aStructure
-        return None
 
     def DisplayMessage(
         self,
-        point: Union[gp_Pnt, gp_Pnt2d],
-        text_to_write: str,
-        height: float = 14.0,
-        message_color: Tuple[float, float, float] = (0.0, 0.0, 0.0),
-        update: bool = False,
-    ) -> Graphic3d_Structure:
+        point,
+        text_to_write,
+        height=14.0,
+        message_color=(0.0, 0.0, 0.0),
+        update=False,
+    ):
         """
-        Displays a message at the given point.
-
-        Args:
-            point: The point where to display the message. Can be a gp_Pnt or
-                a gp_Pnt2d.
-            text_to_write (str): The text to display.
-            height (float): The font height.
-            message_color (tuple): The color of the message, as a tuple of 3
-                floats (R, G, B).
-            update (bool): Whether to update the view.
-
-        Returns:
-            The created structure.
+        :point: a gp_Pnt or gp_Pnt2d instance
+        :text_to_write: a string
+        :height: font height, 12 by defaults
+        :message_color: triple with the range 0-1, default to black
         """
         aStructure = Graphic3d_Structure(self.struc_mgr)
 
@@ -645,29 +461,15 @@ class Viewer3d(Display3d):
 
     def DisplayShape(
         self,
-        shapes: Any,
-        material: Optional[Any] = None,
-        texture: Optional[Any] = None,
-        color: Optional[Union[str, int, Quantity_Color]] = None,
-        transparency: Optional[float] = None,
-        update: bool = False,
-    ) -> List[AIS_Shape]:
-        """
-        Displays one or a set of displayable objects.
-
-        Args:
-            shapes: The shape(s) to display. Can be a single shape or a list of
-                shapes.
-            material: The material to use for the shape.
-            texture: The texture to use for the shape.
-            color: The color to use for the shape.
-            transparency (float): The transparency to use for the shape (0.0 to 1.0).
-            update (bool): Whether to update the view.
-
-        Returns:
-            A list of the displayed AIS_Shape objects.
-        """
-        ais_shapes: List[AIS_Shape] = []  # the list of all displayed shapes
+        shapes,
+        material=None,
+        texture=None,
+        color=None,
+        transparency=None,
+        update=False,
+    ):
+        """display one or a set of displayable objects"""
+        ais_shapes = []  # the list of all displayed shapes
 
         if issubclass(shapes.__class__, gp_Pnt):
             # if a gp_Pnt is passed, first convert to vertex
@@ -764,21 +566,10 @@ class Viewer3d(Display3d):
 
     def DisplayColoredShape(
         self,
-        shapes: Any,
-        color: Union[str, Quantity_Color] = "YELLOW",
-        update: bool = False,
-    ) -> List[AIS_Shape]:
-        """
-        Displays a shape with the given color.
-
-        Args:
-            shapes: The shape(s) to display.
-            color (str or Quantity_Color): The color to use.
-            update (bool): Whether to update the view.
-
-        Returns:
-            A list of the displayed AIS_Shape objects.
-        """
+        shapes,
+        color="YELLOW",
+        update=False,
+    ):
         if isinstance(color, str):
             dict_color = {
                 "WHITE": Quantity_NOC_WHITE,
@@ -800,136 +591,52 @@ class Viewer3d(Display3d):
 
         return self.DisplayShape(shapes, color=clr, update=update)
 
-    def EnableAntiAliasing(self) -> None:
-        """
-        Enables anti-aliasing.
-        """
+    def EnableAntiAliasing(self):
         self.SetNbMsaaSample(4)
 
-    def DisableAntiAliasing(self) -> None:
-        """
-        Disables anti-aliasing.
-        """
+    def DisableAntiAliasing(self):
         self.SetNbMsaaSample(0)
 
-    def EraseAll(self) -> None:
-        """
-        Erases all objects from the view.
-        """
+    def EraseAll(self):
         self.Context.EraseAll(True)
 
-    def Tumble(self, num_images: int, animation: bool = True) -> None:
-        """
-        Tumbles the view.
-
-        Args:
-            num_images (int): The number of images to generate.
-            animation (bool): Whether to animate the tumble.
-        """
+    def Tumble(self, num_images, animation=True):
         self.View.Tumble(num_images, animation)
 
-    def Pan(self, dx: int, dy: int) -> None:
-        """
-        Pans the view.
-
-        Args:
-            dx (int): The horizontal panning distance.
-            dy (int): The vertical panning distance.
-        """
+    def Pan(self, dx, dy):
         self.View.Pan(dx, dy)
 
-    def SetSelectionMode(self, mode: Optional[int] = None) -> None:
-        """
-        Sets the selection mode.
-
-        Args:
-            mode: The selection mode to use. If None, cycles through the
-                available modes.
-        """
+    def SetSelectionMode(self, mode=None):
         self.Context.Deactivate()
+        topo_level = next(modes)
         if mode is None:
-            topo_level = next(TOPOLOGY_MODES)
             self.Context.Activate(AIS_Shape.SelectionMode(topo_level), True)
         else:
             self.Context.Activate(AIS_Shape.SelectionMode(mode), True)
         self.Context.UpdateSelected(True)
 
-    def SetSelectionModeVertex(self) -> None:
-        """
-        Sets the selection mode to vertex.
-        """
+    def SetSelectionModeVertex(self):
         self.SetSelectionMode(TopAbs_VERTEX)
 
-    def SetSelectionModeEdge(self) -> None:
-        """
-        Sets the selection mode to edge.
-        """
+    def SetSelectionModeEdge(self):
         self.SetSelectionMode(TopAbs_EDGE)
 
-    def SetSelectionModeWire(self) -> None:
-        """
-        Sets the selection mode to wire.
-        """
-        self.SetSelectionMode(TopAbs_WIRE)
-
-    def SetSelectionModeFace(self) -> None:
-        """
-        Sets the selection mode to face.
-        """
+    def SetSelectionModeFace(self):
         self.SetSelectionMode(TopAbs_FACE)
 
-    def SetSelectionModeShell(self) -> None:
-        """
-        Sets the selection mode to shell.
-        """
-        self.SetSelectionMode(TopAbs_SHELL)
-
-    def SetSelectionModeSolid(self) -> None:
-        """
-        Sets the selection mode to solid.
-        """
-        self.SetSelectionMode(TopAbs_SOLID)
-
-    def SetSelectionModeShape(self) -> None:
-        """
-        Sets the selection mode to shape.
-        """
+    def SetSelectionModeShape(self):
         self.Context.Deactivate()
 
-    def SetSelectionModeNeutral(self) -> None:
-        """
-        Sets the selection mode to neutral.
-        """
+    def SetSelectionModeNeutral(self):
         self.Context.Deactivate()
 
-    def GetSelectedShapes(self) -> List[AIS_Shape]:
-        """
-        Returns the selected shapes.
-
-        Returns:
-            A list of the selected shapes.
-        """
+    def GetSelectedShapes(self):
         return self.selected_shapes
 
-    def GetSelectedShape(self) -> AIS_Shape:
-        """
-        Returns the selected shape.
-
-        Returns:
-            The selected shape.
-        """
+    def GetSelectedShape(self):
         return self.Context.SelectedShape()
 
-    def SelectArea(self, Xmin: int, Ymin: int, Xmax: int, Ymax: int) -> None:
-        """
-        Selects objects within the given area.
-
-        Args:
-            Xmin (int): The minimum x-coordinate of the selection area.
-            Ymin (int): The minimum y-coordinate of the selection area.
-            Xmax (int): The maximum x-coordinate of the selection area.
-            Ymax (int): The maximum y-coordinate of the selection area.
-        """
+    def SelectArea(self, Xmin, Ymin, Xmax, Ymax):
         self.Context.Select(Xmin, Ymin, Xmax, Ymax, self.View, True)
         self.Context.InitSelected()
         # reinit the selected_shapes list
@@ -942,14 +649,7 @@ class Viewer3d(Display3d):
         for callback in self._select_callbacks:
             callback(self.selected_shapes, Xmin, Ymin, Xmax, Ymax)
 
-    def Select(self, X: int, Y: int) -> None:
-        """
-        Selects the object at the given coordinates.
-
-        Args:
-            X (int): The x-coordinate.
-            Y (int): The y-coordinate.
-        """
+    def Select(self, X, Y):
         self.Context.Select(True)
         self.Context.InitSelected()
 
@@ -961,14 +661,7 @@ class Viewer3d(Display3d):
         for callback in self._select_callbacks:
             callback(self.selected_shapes, X, Y)
 
-    def ShiftSelect(self, X: int, Y: int) -> None:
-        """
-        Adds the object at the given coordinates to the selection.
-
-        Args:
-            X (int): The x-coordinate.
-            Y (int): The y-coordinate.
-        """
+    def ShiftSelect(self, X, Y):
         self.Context.ShiftSelect(True)
         self.Context.InitSelected()
 
@@ -983,86 +676,32 @@ class Viewer3d(Display3d):
         for callback in self._select_callbacks:
             callback(self.selected_shapes, X, Y)
 
-    def Rotation(self, X: int, Y: int) -> None:
-        """
-        Rotates the view.
-
-        Args:
-            X (int): The x-coordinate.
-            Y (int): The y-coordinate.
-        """
+    def Rotation(self, X, Y):
         self.View.Rotation(X, Y)
 
-    def DynamicZoom(self, X1: int, Y1: int, X2: int, Y2: int) -> None:
-        """
-        Zooms the view dynamically.
-
-        Args:
-            X1 (int): The first x-coordinate.
-            Y1 (int): The first y-coordinate.
-            X2 (int): The second x-coordinate.
-            Y2 (int): The second y-coordinate.
-        """
+    def DynamicZoom(self, X1, Y1, X2, Y2):
         self.View.Zoom(X1, Y1, X2, Y2)
 
-    def ZoomFactor(self, zoom_factor: float) -> None:
-        """
-        Sets the zoom factor.
-
-        Args:
-            zoom_factor (float): The zoom factor.
-        """
+    def ZoomFactor(self, zoom_factor):
         self.View.SetZoom(zoom_factor)
 
-    def ZoomArea(self, X1: int, Y1: int, X2: int, Y2: int) -> None:
-        """
-        Zooms to the given area.
-
-        Args:
-            X1 (int): The first x-coordinate.
-            Y1 (int): The first y-coordinate.
-            X2 (int): The second x-coordinate.
-            Y2 (int): The second y-coordinate.
-        """
+    def ZoomArea(self, X1, Y1, X2, Y2):
         self.View.WindowFit(X1, Y1, X2, Y2)
 
-    def Zoom(self, X: int, Y: int) -> None:
-        """
-        Zooms the view.
-
-        Args:
-            X (int): The x-coordinate.
-            Y (int): The y-coordinate.
-        """
+    def Zoom(self, X, Y):
         self.View.Zoom(X, Y)
 
-    def StartRotation(self, X: int, Y: int) -> None:
-        """
-        Starts the rotation.
-
-        Args:
-            X (int): The x-coordinate.
-            Y (int): The y-coordinate.
-        """
+    def StartRotation(self, X, Y):
         self.View.StartRotation(X, Y)
 
 
 class OffscreenRenderer(Viewer3d):
-    """
-    An offscreen renderer for pythonOCC.
-
-    The offscreen renderer is inherited from Viewer3d.
+    """The offscreen renderer is inherited from Viewer3d.
     The DisplayShape method is overridden to export to image
     each time it is called.
     """
 
-    def __init__(self, screen_size: Tuple[int, int] = (640, 480)) -> None:
-        """
-        Initializes the OffscreenRenderer.
-
-        Args:
-            screen_size (tuple): The size of the screen (width, height).
-        """
+    def __init__(self, screen_size=(640, 480)):
         Viewer3d.__init__(self)
         # create the renderer
         self.Create()
@@ -1074,33 +713,16 @@ class OffscreenRenderer(Viewer3d):
 
     def DisplayShape(
         self,
-        shapes: Any,
-        material: Optional[Any] = None,
-        texture: Optional[Any] = None,
-        color: Optional[Union[str, int, Quantity_Color]] = None,
-        transparency: Optional[float] = None,
-        update: bool = True,
-        dump_image: bool = True,
-        dump_image_path: Optional[str] = None,
-        dump_image_filename: Optional[str] = None,
-    ) -> List[AIS_Shape]:
-        """
-        Displays a shape and dumps the view to an image file.
-
-        Args:
-            shapes: The shape(s) to display.
-            material: The material to use for the shape.
-            texture: The texture to use for the shape.
-            color: The color to use for the shape.
-            transparency (float): The transparency to use for the shape (0.0 to 1.0).
-            update (bool): Whether to update the view.
-            dump_image (bool): Whether to dump the view to an image file.
-            dump_image_path (str): The path where to save the image file.
-            dump_image_filename (str): The name of the image file.
-
-        Returns:
-            A list of the displayed AIS_Shape objects.
-        """
+        shapes,
+        material=None,
+        texture=None,
+        color=None,
+        transparency=None,
+        update=True,
+        dump_image=True,
+        dump_image_path=None,
+        dump_image_filename=None,
+    ):
         # call the "original" DisplayShape method
         r = super(OffscreenRenderer, self).DisplayShape(
             shapes, material, texture, color, transparency, update
