@@ -210,8 +210,8 @@ std::string writeSTEP(const TopoDS_Shape& shape, const std::string& schema) {
 
     // Write to a string stream
     std::ostringstream oss;
-    Standard_Boolean ok = writer.WriteStream(oss);
-    if (!ok) {
+    IFSelect_ReturnStatus writeStatus = writer.WriteStream(oss);
+    if (writeStatus != IFSelect_RetDone) {
         return "";
     }
 
@@ -360,7 +360,7 @@ TopoDS_Shape readIGES(const std::string& igesData) {
     }
 
     IGESControl_Reader reader;
-    int status = reader.ReadFile(tmpfile.c_str());
+    IFSelect_ReturnStatus status = reader.ReadFile(tmpfile.c_str());
     if (status != IFSelect_RetDone) {
         std::remove(tmpfile.c_str());
         return result;
@@ -618,8 +618,8 @@ EMSCRIPTEN_BINDINGS(occt_topology) {
     // TopoDS_Builder
     class_<TopoDS_Builder>("TopoDS_Builder")
         .constructor<>()
-        .function("MakeCompound", &TopoDS_Builder::MakeCompound)
-        .function("Add", &TopoDS_Builder::Add);
+        .function("MakeCompound", optional_override([](TopoDS_Builder& self, TopoDS_Compound& c) { self.MakeCompound(c); }))
+        .function("Add", optional_override([](TopoDS_Builder& self, TopoDS_Shape& s, const TopoDS_Shape& c) { self.Add(s, c); }));
 
     // TopExp_Explorer - for iterating over sub-shapes
     class_<TopExp_Explorer>("TopExp_Explorer")
@@ -713,11 +713,11 @@ EMSCRIPTEN_BINDINGS(occt_construction) {
     class_<BRepBuilderAPI_Sewing>("BRepBuilderAPI_Sewing")
         .constructor<>()
         .constructor<double>()
-        .function("Add", &BRepBuilderAPI_Sewing::Add)
-        .function("Perform", &BRepBuilderAPI_Sewing::Perform)
-        .function("SewedShape", &BRepBuilderAPI_Sewing::SewedShape)
-        .function("NbFreeEdges", &BRepBuilderAPI_Sewing::NbFreeEdges)
-        .function("NbMultipleEdges", &BRepBuilderAPI_Sewing::NbMultipleEdges);
+        .function("Add", optional_override([](BRepBuilderAPI_Sewing& self, const TopoDS_Shape& shape) { self.Add(shape); }))
+        .function("Perform", optional_override([](BRepBuilderAPI_Sewing& self) { self.Perform(); }))
+        .function("SewedShape", optional_override([](BRepBuilderAPI_Sewing& self) { return self.SewedShape(); }))
+        .function("NbFreeEdges", optional_override([](BRepBuilderAPI_Sewing& self) { return self.NbFreeEdges(); }))
+        .function("NbMultipleEdges", optional_override([](BRepBuilderAPI_Sewing& self) { return self.NbMultipleEdges(); }));
 }
 
 EMSCRIPTEN_BINDINGS(occt_booleans) {
@@ -753,7 +753,7 @@ EMSCRIPTEN_BINDINGS(occt_fillet) {
         .function("Add", select_overload<void(const Standard_Real, const TopoDS_Edge&)>(&BRepFilletAPI_MakeFillet::Add))
         .function("Shape", optional_override([](BRepFilletAPI_MakeFillet& self) { return self.Shape(); }))
         .function("IsDone", optional_override([](BRepFilletAPI_MakeFillet& self) { return self.IsDone(); }))
-        .function("NbSurf", &BRepFilletAPI_MakeFillet::NbSurf);
+        .function("NbSurf", optional_override([](BRepFilletAPI_MakeFillet& self, int ic) { return self.NbSurf(ic); }));
 
     // BRepFilletAPI_MakeChamfer
     class_<BRepFilletAPI_MakeChamfer>("BRepFilletAPI_MakeChamfer")
@@ -783,8 +783,13 @@ EMSCRIPTEN_BINDINGS(occt_mesh) {
     register_vector<float>("VectorFloat");
     register_vector<int>("VectorInt");
 
-    // Mesh extraction function
-    function("extractMesh", &extractMesh);
+    // Mesh extraction functions (with and without deflection parameter)
+    function("extractMesh", optional_override([](const TopoDS_Shape& shape, double deflection) {
+        return extractMesh(shape, deflection);
+    }));
+    function("extractMeshDefault", optional_override([](const TopoDS_Shape& shape) {
+        return extractMesh(shape, 0.1);
+    }));
 
     // BRepMesh_IncrementalMesh
     class_<BRepMesh_IncrementalMesh>("BRepMesh_IncrementalMesh")
@@ -824,8 +829,8 @@ EMSCRIPTEN_BINDINGS(occt_dataexchange) {
         }))
         .function("WriteStream", optional_override([](STEPControl_Writer& self) -> std::string {
             std::ostringstream oss;
-            Standard_Boolean ok = self.WriteStream(oss);
-            if (!ok) return "";
+            IFSelect_ReturnStatus status = self.WriteStream(oss);
+            if (status != IFSelect_RetDone) return "";
             return oss.str();
         }));
 
@@ -867,8 +872,10 @@ EMSCRIPTEN_BINDINGS(occt_dataexchange) {
     // IGESControl_Writer - low-level API
     class_<IGESControl_Writer>("IGESControl_Writer")
         .constructor<>()
-        .function("AddShape", &IGESControl_Writer::AddShape)
-        .function("ComputeModel", &IGESControl_Writer::ComputeModel)
+        .function("AddShape", optional_override([](IGESControl_Writer& self, const TopoDS_Shape& shape) {
+            return self.AddShape(shape);
+        }))
+        .function("ComputeModel", optional_override([](IGESControl_Writer& self) { self.ComputeModel(); }))
         .function("Write", optional_override([](IGESControl_Writer& self, const std::string& filename) {
             return self.Write(filename.c_str());
         }));
