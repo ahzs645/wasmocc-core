@@ -79,7 +79,7 @@ RUN echo "=== Finding OCCT libraries ===" && \
 WORKDIR /build/js-bindings
 
 # Copy binding source (paths relative to build context which is wasm-build/)
-COPY src/occt_embind_generated.cpp /build/js-bindings/
+COPY src/occt_embind.cpp /build/js-bindings/
 COPY CMakeLists.wasm.txt /build/js-bindings/CMakeLists.txt
 
 # Configure and build bindings using discovered library path

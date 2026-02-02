@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OpenCASCADE.js Demo</title>
+    <title>OpenCASCADE.js - STEP/BRep Data Exchange Demo</title>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -12,35 +12,69 @@
             background: #1a1a2e;
             color: #eee;
         }
+        h1 { margin-top: 0; }
+        h2 { color: #e94560; margin-top: 24px; margin-bottom: 8px; font-size: 1.1em; }
         #canvas {
             width: 100%;
-            height: 500px;
+            height: 400px;
             border: 1px solid #333;
             background: #16213e;
         }
         .controls {
-            margin: 20px 0;
+            margin: 12px 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
         }
         button {
             background: #e94560;
             color: white;
             border: none;
-            padding: 10px 20px;
-            margin: 5px;
+            padding: 8px 16px;
             cursor: pointer;
             border-radius: 4px;
+            font-size: 13px;
         }
-        button:hover {
-            background: #ff6b6b;
-        }
+        button:hover { background: #ff6b6b; }
+        button:disabled { background: #555; cursor: not-allowed; }
+        button.secondary { background: #0f3460; }
+        button.secondary:hover { background: #1a5276; }
+        button.export { background: #2d6a4f; }
+        button.export:hover { background: #40916c; }
         #output {
             background: #0f0f23;
             padding: 15px;
             border-radius: 4px;
             font-family: monospace;
+            font-size: 12px;
             white-space: pre-wrap;
-            max-height: 200px;
+            max-height: 250px;
             overflow-y: auto;
+            line-height: 1.4;
+        }
+        .file-input-wrapper {
+            display: inline-block;
+        }
+        .file-input-wrapper input[type="file"] {
+            display: none;
+        }
+        .file-input-wrapper label {
+            display: inline-block;
+            background: #0f3460;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .file-input-wrapper label:hover { background: #1a5276; }
+        select {
+            background: #0f3460;
+            color: white;
+            border: 1px solid #333;
+            padding: 8px;
+            border-radius: 4px;
+            font-size: 13px;
         }
     </style>
 </head>
@@ -49,13 +83,50 @@
 
     <canvas id="canvas"></canvas>
 
+    <h2>Create Shapes</h2>
     <div class="controls">
-        <button onclick="createBox()">Create Box</button>
-        <button onclick="createCylinder()">Create Cylinder</button>
-        <button onclick="createSphere()">Create Sphere</button>
-        <button onclick="booleanUnion()">Boolean Union</button>
-        <button onclick="booleanCut()">Boolean Cut</button>
-        <button onclick="clearScene()">Clear</button>
+        <button onclick="createBox()">Box</button>
+        <button onclick="createCylinder()">Cylinder</button>
+        <button onclick="createSphere()">Sphere</button>
+        <button onclick="createTorus()">Torus</button>
+        <button onclick="booleanUnion()" class="secondary">Boolean Union</button>
+        <button onclick="booleanCut()" class="secondary">Boolean Cut</button>
+        <button onclick="clearScene()" class="secondary">Clear</button>
+    </div>
+
+    <h2>Import Files</h2>
+    <div class="controls">
+        <div class="file-input-wrapper">
+            <label for="brep-file">Import .brep</label>
+            <input type="file" id="brep-file" accept=".brep,.brp" onchange="importBRep(this)">
+        </div>
+        <div class="file-input-wrapper">
+            <label for="step-file">Import .step/.stp</label>
+            <input type="file" id="step-file" accept=".step,.stp" onchange="importSTEP(this)">
+        </div>
+        <div class="file-input-wrapper">
+            <label for="iges-file">Import .iges/.igs</label>
+            <input type="file" id="iges-file" accept=".iges,.igs" onchange="importIGES(this)">
+        </div>
+    </div>
+
+    <h2>Export Current Shape</h2>
+    <div class="controls">
+        <select id="step-schema">
+            <option value="AP203">STEP AP203</option>
+            <option value="AP214IS">STEP AP214</option>
+            <option value="AP242DIS">STEP AP242</option>
+        </select>
+        <button onclick="exportSTEP()" class="export">Export STEP</button>
+        <button onclick="exportBRep()" class="export">Export BRep</button>
+        <button onclick="exportSTL()" class="export">Export STL</button>
+        <button onclick="exportIGES()" class="export">Export IGES</button>
+    </div>
+
+    <h2>Round-trip Test</h2>
+    <div class="controls">
+        <button onclick="testBRepToSTEP()" class="export">BRep → STEP round-trip</button>
+        <button onclick="testSTEPToBRep()" class="export">STEP → BRep round-trip</button>
     </div>
 
     <div id="output">Loading OpenCASCADE.js...</div>
@@ -64,6 +135,7 @@
         import createOCCT from './occt.js';
 
         let occt;
+        let currentShape = null;
         let shapes = [];
         const output = document.getElementById('output');
 
@@ -72,123 +144,358 @@
             output.scrollTop = output.scrollHeight;
         }
 
+        function downloadFile(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType || 'application/octet-stream' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
         // Initialize OCCT
         async function init() {
             try {
                 occt = await createOCCT();
                 log('OpenCASCADE.js loaded successfully!');
-                log('Available classes: gp_Pnt, gp_Vec, BRepPrimAPI_MakeBox, etc.');
+                log('');
+                log('Available data exchange functions:');
+                log('  writeSTEP(shape, schema) -> STEP string');
+                log('  readSTEP(stepData)       -> TopoDS_Shape');
+                log('  writeBRep(shape)         -> BRep string');
+                log('  readBRep(brepData)       -> TopoDS_Shape');
+                log('  writeSTL(shape, defl, ascii) -> STL string');
+                log('  readIGES(igesData)       -> TopoDS_Shape');
+                log('  writeIGES(shape)         -> IGES string');
+                log('');
+                log('Create a shape, then export it!');
             } catch (e) {
                 log('Error loading OCCT: ' + e.message);
             }
         }
 
-        // Create a box
+        function setCurrentShape(shape) {
+            currentShape = shape;
+            shapes.push(shape);
+            visualize(shape);
+        }
+
+        // =====================
+        // CREATE SHAPES
+        // =====================
+
         window.createBox = function() {
             if (!occt) return;
-
             const box = new occt.BRepPrimAPI_MakeBox(10, 20, 30);
             const shape = box.Shape();
-            shapes.push(shape);
-
-            log(`Created box: 10x20x30`);
-            log(`  Shape type: ${shape.ShapeType()}`);
-            log(`  Is null: ${shape.IsNull()}`);
-
-            visualize(shape);
+            setCurrentShape(shape);
+            log('Created box: 10x20x30');
         };
 
-        // Create a cylinder
         window.createCylinder = function() {
             if (!occt) return;
-
-            const cylinder = new occt.BRepPrimAPI_MakeCylinder(5, 25);
-            const shape = cylinder.Shape();
-            shapes.push(shape);
-
-            log(`Created cylinder: r=5, h=25`);
-            visualize(shape);
+            const cyl = new occt.BRepPrimAPI_MakeCylinder(8, 25);
+            const shape = cyl.Shape();
+            setCurrentShape(shape);
+            log('Created cylinder: r=8, h=25');
         };
 
-        // Create a sphere
         window.createSphere = function() {
             if (!occt) return;
-
-            const sphere = new occt.BRepPrimAPI_MakeSphere(10);
-            const shape = sphere.Shape();
-            shapes.push(shape);
-
-            log(`Created sphere: r=10`);
-            visualize(shape);
+            const sph = new occt.BRepPrimAPI_MakeSphere(12);
+            const shape = sph.Shape();
+            setCurrentShape(shape);
+            log('Created sphere: r=12');
         };
 
-        // Boolean union
+        window.createTorus = function() {
+            if (!occt) return;
+            const tor = new occt.BRepPrimAPI_MakeTorus(15, 5);
+            const shape = tor.Shape();
+            setCurrentShape(shape);
+            log('Created torus: R=15, r=5');
+        };
+
         window.booleanUnion = function() {
             if (!occt || shapes.length < 2) {
-                log('Need at least 2 shapes for boolean operation');
+                log('Need at least 2 shapes for boolean union');
                 return;
             }
-
-            const fuse = new occt.BRepAlgoAPI_Fuse(shapes[0], shapes[1]);
+            const fuse = new occt.BRepAlgoAPI_Fuse(shapes[shapes.length - 2], shapes[shapes.length - 1]);
             if (fuse.IsDone()) {
                 const result = fuse.Shape();
-                shapes = [result];
+                setCurrentShape(result);
                 log('Boolean union completed');
-                visualize(result);
             } else {
                 log('Boolean union failed');
             }
         };
 
-        // Boolean cut
         window.booleanCut = function() {
             if (!occt || shapes.length < 2) {
-                log('Need at least 2 shapes for boolean operation');
+                log('Need at least 2 shapes for boolean cut');
                 return;
             }
-
-            const cut = new occt.BRepAlgoAPI_Cut(shapes[0], shapes[1]);
+            const cut = new occt.BRepAlgoAPI_Cut(shapes[shapes.length - 2], shapes[shapes.length - 1]);
             if (cut.IsDone()) {
                 const result = cut.Shape();
-                shapes = [result];
+                setCurrentShape(result);
                 log('Boolean cut completed');
-                visualize(result);
             } else {
                 log('Boolean cut failed');
             }
         };
 
-        // Clear scene
         window.clearScene = function() {
+            currentShape = null;
             shapes = [];
             log('Scene cleared');
-            // Clear canvas
             const canvas = document.getElementById('canvas');
             const ctx = canvas.getContext('2d');
             ctx.fillStyle = '#16213e';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
         };
 
-        // Visualize shape (extract mesh and render)
-        function visualize(shape) {
+        // =====================
+        // IMPORT FILES
+        // =====================
+
+        window.importBRep = function(input) {
+            if (!occt || !input.files[0]) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const data = e.target.result;
+                log(`Reading BRep file (${data.length} bytes)...`);
+                try {
+                    const shape = occt.readBRep(data);
+                    if (shape.IsNull()) {
+                        log('ERROR: Failed to read BRep - shape is null');
+                        return;
+                    }
+                    setCurrentShape(shape);
+                    log(`BRep imported: type=${shape.ShapeType()}, children=${shape.NbChildren()}`);
+                } catch (ex) {
+                    log('ERROR importing BRep: ' + ex.message);
+                }
+            };
+            reader.readAsText(input.files[0]);
+            input.value = '';
+        };
+
+        window.importSTEP = function(input) {
+            if (!occt || !input.files[0]) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const data = e.target.result;
+                log(`Reading STEP file (${data.length} bytes)...`);
+                try {
+                    const shape = occt.readSTEP(data);
+                    if (shape.IsNull()) {
+                        log('ERROR: Failed to read STEP - shape is null');
+                        return;
+                    }
+                    setCurrentShape(shape);
+                    log(`STEP imported: type=${shape.ShapeType()}, children=${shape.NbChildren()}`);
+                } catch (ex) {
+                    log('ERROR importing STEP: ' + ex.message);
+                }
+            };
+            reader.readAsText(input.files[0]);
+            input.value = '';
+        };
+
+        window.importIGES = function(input) {
+            if (!occt || !input.files[0]) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const data = e.target.result;
+                log(`Reading IGES file (${data.length} bytes)...`);
+                try {
+                    const shape = occt.readIGES(data);
+                    if (shape.IsNull()) {
+                        log('ERROR: Failed to read IGES - shape is null');
+                        return;
+                    }
+                    setCurrentShape(shape);
+                    log(`IGES imported: type=${shape.ShapeType()}, children=${shape.NbChildren()}`);
+                } catch (ex) {
+                    log('ERROR importing IGES: ' + ex.message);
+                }
+            };
+            reader.readAsText(input.files[0]);
+            input.value = '';
+        };
+
+        // =====================
+        // EXPORT FILES
+        // =====================
+
+        window.exportSTEP = function() {
+            if (!occt || !currentShape) {
+                log('No shape to export. Create or import one first.');
+                return;
+            }
+            const schema = document.getElementById('step-schema').value;
+            log(`Exporting STEP (${schema})...`);
+            try {
+                const stepData = occt.writeSTEP(currentShape, schema);
+                if (!stepData || stepData.length === 0) {
+                    log('ERROR: STEP export returned empty data');
+                    return;
+                }
+                log(`STEP export success: ${stepData.length} bytes`);
+                downloadFile(stepData, 'export.step', 'application/step');
+            } catch (ex) {
+                log('ERROR exporting STEP: ' + ex.message);
+            }
+        };
+
+        window.exportBRep = function() {
+            if (!occt || !currentShape) {
+                log('No shape to export. Create or import one first.');
+                return;
+            }
+            log('Exporting BRep...');
+            try {
+                const brepData = occt.writeBRep(currentShape);
+                if (!brepData || brepData.length === 0) {
+                    log('ERROR: BRep export returned empty data');
+                    return;
+                }
+                log(`BRep export success: ${brepData.length} bytes`);
+                downloadFile(brepData, 'export.brep', 'application/octet-stream');
+            } catch (ex) {
+                log('ERROR exporting BRep: ' + ex.message);
+            }
+        };
+
+        window.exportSTL = function() {
+            if (!occt || !currentShape) {
+                log('No shape to export. Create or import one first.');
+                return;
+            }
+            log('Exporting STL...');
+            try {
+                const stlData = occt.writeSTL(currentShape, 0.1, true);
+                if (!stlData || stlData.length === 0) {
+                    log('ERROR: STL export returned empty data');
+                    return;
+                }
+                log(`STL export success: ${stlData.length} bytes`);
+                downloadFile(stlData, 'export.stl', 'model/stl');
+            } catch (ex) {
+                log('ERROR exporting STL: ' + ex.message);
+            }
+        };
+
+        window.exportIGES = function() {
+            if (!occt || !currentShape) {
+                log('No shape to export. Create or import one first.');
+                return;
+            }
+            log('Exporting IGES...');
+            try {
+                const igesData = occt.writeIGES(currentShape);
+                if (!igesData || igesData.length === 0) {
+                    log('ERROR: IGES export returned empty data');
+                    return;
+                }
+                log(`IGES export success: ${igesData.length} bytes`);
+                downloadFile(igesData, 'export.iges', 'application/iges');
+            } catch (ex) {
+                log('ERROR exporting IGES: ' + ex.message);
+            }
+        };
+
+        // =====================
+        // ROUND-TRIP TESTS
+        // =====================
+
+        window.testBRepToSTEP = function() {
             if (!occt) return;
 
+            log('');
+            log('=== BRep -> STEP Round-trip Test ===');
+
+            // 1. Create a shape
+            const box = new occt.BRepPrimAPI_MakeBox(10, 20, 30);
+            const shape = box.Shape();
+            log('1. Created box 10x20x30');
+
+            // 2. Write to BRep
+            const brepData = occt.writeBRep(shape);
+            log(`2. Wrote BRep: ${brepData.length} bytes`);
+
+            // 3. Read BRep back
+            const brepShape = occt.readBRep(brepData);
+            log(`3. Read BRep: IsNull=${brepShape.IsNull()}, type=${brepShape.ShapeType()}`);
+
+            // 4. Write to STEP
+            const stepData = occt.writeSTEP(brepShape, 'AP203');
+            log(`4. Wrote STEP (AP203): ${stepData.length} bytes`);
+
+            if (stepData.length > 0) {
+                log('   STEP header: ' + stepData.substring(0, 80) + '...');
+                log('');
+                log('SUCCESS: BRep -> STEP conversion works!');
+                setCurrentShape(brepShape);
+                downloadFile(stepData, 'brep-to-step-test.step', 'application/step');
+            } else {
+                log('FAILED: STEP output is empty');
+            }
+        };
+
+        window.testSTEPToBRep = function() {
+            if (!occt) return;
+
+            log('');
+            log('=== STEP -> BRep Round-trip Test ===');
+
+            // 1. Create a shape
+            const cyl = new occt.BRepPrimAPI_MakeCylinder(5, 15);
+            const shape = cyl.Shape();
+            log('1. Created cylinder r=5, h=15');
+
+            // 2. Write to STEP
+            const stepData = occt.writeSTEP(shape, 'AP214IS');
+            log(`2. Wrote STEP (AP214): ${stepData.length} bytes`);
+
+            // 3. Read STEP back
+            const stepShape = occt.readSTEP(stepData);
+            log(`3. Read STEP: IsNull=${stepShape.IsNull()}, type=${stepShape.ShapeType()}`);
+
+            // 4. Write to BRep
+            const brepData = occt.writeBRep(stepShape);
+            log(`4. Wrote BRep: ${brepData.length} bytes`);
+
+            if (brepData.length > 0) {
+                log('');
+                log('SUCCESS: STEP -> BRep conversion works!');
+                setCurrentShape(stepShape);
+                downloadFile(brepData, 'step-to-brep-test.brep', 'application/octet-stream');
+            } else {
+                log('FAILED: BRep output is empty');
+            }
+        };
+
+        // =====================
+        // VISUALIZATION
+        // =====================
+
+        function visualize(shape) {
+            if (!occt) return;
             try {
-                // Extract triangle mesh
-                const mesh = occt.extractMesh(shape, 0.1);
-
-                log(`Mesh extracted:`);
-                log(`  Vertices: ${mesh.vertices.length / 3}`);
-                log(`  Triangles: ${mesh.indices.length / 3}`);
-
-                // Simple 2D projection for demo
+                const mesh = occt.extractMesh(shape, 0.5);
+                const nVerts = mesh.vertices.size ? mesh.vertices.size() / 3 : mesh.vertices.length / 3;
+                const nTris = mesh.indices.size ? mesh.indices.size() / 3 : mesh.indices.length / 3;
+                log(`  Mesh: ${nVerts} vertices, ${nTris} triangles`);
                 renderMesh(mesh);
             } catch (e) {
                 log('Mesh extraction error: ' + e.message);
             }
         }
 
-        // Simple wireframe render
         function renderMesh(mesh) {
             const canvas = document.getElementById('canvas');
             const ctx = canvas.getContext('2d');
@@ -201,29 +508,49 @@
 
             const centerX = canvas.width / 2;
             const centerY = canvas.height / 2;
-            const scale = 5;
 
-            // Simple isometric projection
+            // Get vertices/indices (handle both vector and array)
+            const vertices = [];
+            const indices = [];
+            const vSize = mesh.vertices.size ? mesh.vertices.size() : mesh.vertices.length;
+            const iSize = mesh.indices.size ? mesh.indices.size() : mesh.indices.length;
+
+            for (let i = 0; i < vSize; i++) {
+                vertices.push(mesh.vertices.get ? mesh.vertices.get(i) : mesh.vertices[i]);
+            }
+            for (let i = 0; i < iSize; i++) {
+                indices.push(mesh.indices.get ? mesh.indices.get(i) : mesh.indices[i]);
+            }
+
+            // Auto-scale based on bounding box
+            let minX = Infinity, maxX = -Infinity;
+            let minY = Infinity, maxY = -Infinity;
+            for (let i = 0; i < vertices.length; i += 3) {
+                const px = vertices[i] - vertices[i + 2] * 0.5;
+                const py = vertices[i + 1] + vertices[i + 2] * 0.3;
+                minX = Math.min(minX, px); maxX = Math.max(maxX, px);
+                minY = Math.min(minY, py); maxY = Math.max(maxY, py);
+            }
+            const rangeX = maxX - minX || 1;
+            const rangeY = maxY - minY || 1;
+            const scale = Math.min((canvas.width * 0.8) / rangeX, (canvas.height * 0.8) / rangeY);
+            const offsetX = (minX + maxX) / 2;
+            const offsetY = (minY + maxY) / 2;
+
             ctx.strokeStyle = '#e94560';
-            ctx.lineWidth = 1;
-
-            const vertices = mesh.vertices;
-            const indices = mesh.indices;
+            ctx.lineWidth = 0.5;
 
             for (let i = 0; i < indices.length; i += 3) {
                 const i1 = indices[i] * 3;
                 const i2 = indices[i + 1] * 3;
                 const i3 = indices[i + 2] * 3;
 
-                // Isometric projection
-                const x1 = centerX + (vertices[i1] - vertices[i1 + 2] * 0.5) * scale;
-                const y1 = centerY - (vertices[i1 + 1] + vertices[i1 + 2] * 0.3) * scale;
-
-                const x2 = centerX + (vertices[i2] - vertices[i2 + 2] * 0.5) * scale;
-                const y2 = centerY - (vertices[i2 + 1] + vertices[i2 + 2] * 0.3) * scale;
-
-                const x3 = centerX + (vertices[i3] - vertices[i3 + 2] * 0.5) * scale;
-                const y3 = centerY - (vertices[i3 + 1] + vertices[i3 + 2] * 0.3) * scale;
+                const x1 = centerX + (vertices[i1] - vertices[i1 + 2] * 0.5 - offsetX) * scale;
+                const y1 = centerY - (vertices[i1 + 1] + vertices[i1 + 2] * 0.3 - offsetY) * scale;
+                const x2 = centerX + (vertices[i2] - vertices[i2 + 2] * 0.5 - offsetX) * scale;
+                const y2 = centerY - (vertices[i2 + 1] + vertices[i2 + 2] * 0.3 - offsetY) * scale;
+                const x3 = centerX + (vertices[i3] - vertices[i3 + 2] * 0.5 - offsetX) * scale;
+                const y3 = centerY - (vertices[i3 + 1] + vertices[i3 + 2] * 0.3 - offsetY) * scale;
 
                 ctx.beginPath();
                 ctx.moveTo(x1, y1);

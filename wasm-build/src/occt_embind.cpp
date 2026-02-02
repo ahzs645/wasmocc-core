@@ -1,9 +1,16 @@
 /*
  * OpenCASCADE Embind Bindings for WebAssembly
  * This provides JavaScript bindings using Emscripten's Embind
+ *
+ * Includes high-level helpers for STEP/BRep/STL data exchange
+ * that work with strings (for browser use without real filesystem).
  */
 
 #include <emscripten/bind.h>
+
+#include <sstream>
+#include <fstream>
+#include <string>
 
 // Geometric Primitives
 #include <gp_Pnt.hxx>
@@ -26,7 +33,10 @@
 #include <TopoDS_Shell.hxx>
 #include <TopoDS_Solid.hxx>
 #include <TopoDS_Compound.hxx>
+#include <TopoDS_Builder.hxx>
 #include <TopAbs_ShapeEnum.hxx>
+#include <TopExp_Explorer.hxx>
+#include <TopLoc_Location.hxx>
 
 // Shape Construction
 #include <BRepBuilderAPI_MakeVertex.hxx>
@@ -36,6 +46,7 @@
 #include <BRepBuilderAPI_MakeShell.hxx>
 #include <BRepBuilderAPI_MakeSolid.hxx>
 #include <BRepBuilderAPI_Transform.hxx>
+#include <BRepBuilderAPI_Sewing.hxx>
 
 // Primitive Construction
 #include <BRepPrimAPI_MakeBox.hxx>
@@ -64,20 +75,30 @@
 #include <BRepMesh_IncrementalMesh.hxx>
 #include <Poly_Triangulation.hxx>
 #include <BRep_Tool.hxx>
-#include <TopExp_Explorer.hxx>
-#include <TopoDS.hxx>
-#include <TopLoc_Location.hxx>
 
-// Data Exchange
+// Data Exchange - STEP
 #include <STEPControl_Reader.hxx>
 #include <STEPControl_Writer.hxx>
+#include <STEPControl_StepModelType.hxx>
+#include <Interface_Static.hxx>
+
+// Data Exchange - IGES
 #include <IGESControl_Reader.hxx>
 #include <IGESControl_Writer.hxx>
+
+// Data Exchange - STL
 #include <StlAPI_Writer.hxx>
+
+// BRep file I/O
+#include <BRepTools.hxx>
+#include <BRep_Builder.hxx>
 
 using namespace emscripten;
 
-// Helper functions
+// ============================================
+// HELPER FUNCTIONS
+// ============================================
+
 gp_Pnt makePoint(double x, double y, double z) {
     return gp_Pnt(x, y, z);
 }
@@ -157,6 +178,234 @@ TriangleMesh extractMesh(const TopoDS_Shape& shape, double deflection = 0.1) {
 
     return mesh;
 }
+
+// ============================================
+// DATA EXCHANGE HELPER FUNCTIONS
+// These work with strings so they can be used
+// directly from JavaScript in the browser.
+// ============================================
+
+/**
+ * Write a TopoDS_Shape to STEP format, returning the file content as a string.
+ *
+ * @param shape The shape to export
+ * @param schema STEP application protocol: "AP203", "AP214IS", or "AP242DIS"
+ * @return STEP file content as string, or empty string on failure
+ */
+std::string writeSTEP(const TopoDS_Shape& shape, const std::string& schema) {
+    if (shape.IsNull()) {
+        return "";
+    }
+
+    STEPControl_Writer writer;
+
+    // Set the application protocol schema
+    Interface_Static::SetCVal("write.step.schema", schema.c_str());
+
+    // Transfer the shape to the writer
+    IFSelect_ReturnStatus status = writer.Transfer(shape, STEPControl_AsIs);
+    if (status != IFSelect_RetDone) {
+        return "";
+    }
+
+    // Write to a string stream
+    std::ostringstream oss;
+    Standard_Boolean ok = writer.WriteStream(oss);
+    if (!ok) {
+        return "";
+    }
+
+    return oss.str();
+}
+
+/**
+ * Read a STEP file from a string and return the shape.
+ *
+ * @param stepData The STEP file content as a string
+ * @return The imported TopoDS_Shape (check IsNull() for failure)
+ */
+TopoDS_Shape readSTEP(const std::string& stepData) {
+    TopoDS_Shape result;
+
+    if (stepData.empty()) {
+        return result;
+    }
+
+    // Write data to Emscripten's virtual filesystem
+    const std::string tmpfile = "/tmp/_wasm_input.step";
+    {
+        std::ofstream ofs(tmpfile);
+        if (!ofs.is_open()) {
+            return result;
+        }
+        ofs << stepData;
+        ofs.close();
+    }
+
+    STEPControl_Reader reader;
+    IFSelect_ReturnStatus status = reader.ReadFile(tmpfile.c_str());
+    if (status != IFSelect_RetDone) {
+        std::remove(tmpfile.c_str());
+        return result;
+    }
+
+    reader.TransferRoots();
+    result = reader.OneShape();
+
+    // Clean up temp file
+    std::remove(tmpfile.c_str());
+
+    return result;
+}
+
+/**
+ * Write a TopoDS_Shape to BRep format string.
+ *
+ * @param shape The shape to export
+ * @return BRep file content as string, or empty string on failure
+ */
+std::string writeBRep(const TopoDS_Shape& shape) {
+    if (shape.IsNull()) {
+        return "";
+    }
+
+    std::ostringstream oss;
+    BRepTools::Write(shape, oss);
+    return oss.str();
+}
+
+/**
+ * Read a BRep shape from a string.
+ *
+ * @param brepData The BRep file content as a string
+ * @return The imported TopoDS_Shape (check IsNull() for failure)
+ */
+TopoDS_Shape readBRep(const std::string& brepData) {
+    TopoDS_Shape shape;
+
+    if (brepData.empty()) {
+        return shape;
+    }
+
+    BRep_Builder builder;
+    std::istringstream iss(brepData);
+    BRepTools::Read(shape, iss, builder);
+
+    return shape;
+}
+
+/**
+ * Write a TopoDS_Shape to STL format string.
+ *
+ * @param shape The shape to export
+ * @param linearDeflection Mesh precision (smaller = finer mesh, default 0.1)
+ * @param isASCII True for ASCII STL, false for binary
+ * @return STL file content as string, or empty string on failure
+ */
+std::string writeSTL(const TopoDS_Shape& shape, double linearDeflection, bool isASCII) {
+    if (shape.IsNull()) {
+        return "";
+    }
+
+    // Tessellate the shape first
+    BRepMesh_IncrementalMesh mesher(shape, linearDeflection);
+    if (!mesher.IsDone()) {
+        return "";
+    }
+
+    // Write to virtual filesystem, then read back
+    const std::string tmpfile = "/tmp/_wasm_output.stl";
+    StlAPI_Writer stlWriter;
+    stlWriter.ASCIIMode() = isASCII;
+    Standard_Boolean ok = stlWriter.Write(shape, tmpfile.c_str());
+    if (!ok) {
+        return "";
+    }
+
+    // Read the file back into a string
+    std::ifstream ifs(tmpfile, std::ios::binary);
+    if (!ifs.is_open()) {
+        return "";
+    }
+    std::string content((std::istreambuf_iterator<char>(ifs)),
+                         std::istreambuf_iterator<char>());
+    ifs.close();
+    std::remove(tmpfile.c_str());
+
+    return content;
+}
+
+/**
+ * Read an IGES file from a string and return the shape.
+ *
+ * @param igesData The IGES file content as a string
+ * @return The imported TopoDS_Shape (check IsNull() for failure)
+ */
+TopoDS_Shape readIGES(const std::string& igesData) {
+    TopoDS_Shape result;
+
+    if (igesData.empty()) {
+        return result;
+    }
+
+    // Write data to virtual filesystem
+    const std::string tmpfile = "/tmp/_wasm_input.iges";
+    {
+        std::ofstream ofs(tmpfile);
+        if (!ofs.is_open()) {
+            return result;
+        }
+        ofs << igesData;
+        ofs.close();
+    }
+
+    IGESControl_Reader reader;
+    int status = reader.ReadFile(tmpfile.c_str());
+    if (status != IFSelect_RetDone) {
+        std::remove(tmpfile.c_str());
+        return result;
+    }
+
+    reader.TransferRoots();
+    result = reader.OneShape();
+
+    std::remove(tmpfile.c_str());
+    return result;
+}
+
+/**
+ * Write a TopoDS_Shape to IGES format string.
+ *
+ * @param shape The shape to export
+ * @return IGES file content as string, or empty string on failure
+ */
+std::string writeIGES(const TopoDS_Shape& shape) {
+    if (shape.IsNull()) {
+        return "";
+    }
+
+    const std::string tmpfile = "/tmp/_wasm_output.iges";
+
+    IGESControl_Writer writer;
+    writer.AddShape(shape);
+    writer.ComputeModel();
+    Standard_Boolean ok = writer.Write(tmpfile.c_str());
+    if (!ok) {
+        return "";
+    }
+
+    std::ifstream ifs(tmpfile);
+    if (!ifs.is_open()) {
+        return "";
+    }
+    std::string content((std::istreambuf_iterator<char>(ifs)),
+                         std::istreambuf_iterator<char>());
+    ifs.close();
+    std::remove(tmpfile.c_str());
+
+    return content;
+}
+
 
 // ============================================
 // EMBIND DECLARATIONS
@@ -275,6 +524,17 @@ EMSCRIPTEN_BINDINGS(occt_gp) {
         .function("SetLocation", &gp_Ax2::SetLocation)
         .function("SetDirection", &gp_Ax2::SetDirection);
 
+    // gp_Ax3
+    class_<gp_Ax3>("gp_Ax3")
+        .constructor<>()
+        .constructor<const gp_Pnt&, const gp_Dir&>()
+        .constructor<const gp_Pnt&, const gp_Dir&, const gp_Dir&>()
+        .function("Ax2", &gp_Ax3::Ax2)
+        .function("Location", &gp_Ax3::Location)
+        .function("Direction", &gp_Ax3::Direction)
+        .function("XDirection", &gp_Ax3::XDirection)
+        .function("YDirection", &gp_Ax3::YDirection);
+
     // gp_Trsf
     class_<gp_Trsf>("gp_Trsf")
         .constructor<>()
@@ -316,13 +576,22 @@ EMSCRIPTEN_BINDINGS(occt_topology) {
         .value("VERTEX", TopAbs_VERTEX)
         .value("SHAPE", TopAbs_SHAPE);
 
+    // TopAbs_Orientation
+    enum_<TopAbs_Orientation>("TopAbs_Orientation")
+        .value("FORWARD", TopAbs_FORWARD)
+        .value("REVERSED", TopAbs_REVERSED)
+        .value("INTERNAL", TopAbs_INTERNAL)
+        .value("EXTERNAL", TopAbs_EXTERNAL);
+
     // TopoDS_Shape (base class)
     class_<TopoDS_Shape>("TopoDS_Shape")
         .constructor<>()
         .function("IsNull", &TopoDS_Shape::IsNull)
         .function("ShapeType", &TopoDS_Shape::ShapeType)
         .function("Orientation", select_overload<TopAbs_Orientation() const>(&TopoDS_Shape::Orientation))
-        .function("NbChildren", &TopoDS_Shape::NbChildren);
+        .function("NbChildren", &TopoDS_Shape::NbChildren)
+        .function("Reversed", &TopoDS_Shape::Reversed)
+        .function("Complemented", &TopoDS_Shape::Complemented);
 
     // Derived shape types
     class_<TopoDS_Vertex, base<TopoDS_Shape>>("TopoDS_Vertex")
@@ -345,31 +614,46 @@ EMSCRIPTEN_BINDINGS(occt_topology) {
 
     class_<TopoDS_Compound, base<TopoDS_Shape>>("TopoDS_Compound")
         .constructor<>();
+
+    // TopoDS_Builder
+    class_<TopoDS_Builder>("TopoDS_Builder")
+        .constructor<>()
+        .function("MakeCompound", &TopoDS_Builder::MakeCompound)
+        .function("Add", &TopoDS_Builder::Add);
+
+    // TopExp_Explorer - for iterating over sub-shapes
+    class_<TopExp_Explorer>("TopExp_Explorer")
+        .constructor<>()
+        .constructor<const TopoDS_Shape&, TopAbs_ShapeEnum>()
+        .constructor<const TopoDS_Shape&, TopAbs_ShapeEnum, TopAbs_ShapeEnum>()
+        .function("More", &TopExp_Explorer::More)
+        .function("Next", &TopExp_Explorer::Next)
+        .function("Current", &TopExp_Explorer::Current)
+        .function("Value", &TopExp_Explorer::Value)
+        .function("Depth", &TopExp_Explorer::Depth)
+        .function("ReInit", &TopExp_Explorer::ReInit);
 }
 
 EMSCRIPTEN_BINDINGS(occt_primitives) {
     // BRepPrimAPI_MakeBox
-    // Note: Embind can't distinguish constructors by type, only by param count
-    // Removed duplicates with same param count
-    // Using lambdas for inherited methods that don't bind directly
     class_<BRepPrimAPI_MakeBox>("BRepPrimAPI_MakeBox")
-        .constructor<double, double, double>()                    // (dx, dy, dz) - 3 params
-        .constructor<const gp_Pnt&, const gp_Pnt&>()             // (p1, p2) - 2 params
+        .constructor<double, double, double>()
+        .constructor<const gp_Pnt&, const gp_Pnt&>()
         .function("Shape", optional_override([](BRepPrimAPI_MakeBox& self) { return self.Shape(); }))
         .function("Solid", &BRepPrimAPI_MakeBox::Solid)
         .function("Shell", &BRepPrimAPI_MakeBox::Shell);
 
     // BRepPrimAPI_MakeCylinder
     class_<BRepPrimAPI_MakeCylinder>("BRepPrimAPI_MakeCylinder")
-        .constructor<double, double>()                            // (r, h) - 2 params
-        .constructor<double, double, double>()                    // (r, h, angle) - 3 params
+        .constructor<double, double>()
+        .constructor<double, double, double>()
         .function("Shape", optional_override([](BRepPrimAPI_MakeCylinder& self) { return self.Shape(); }))
         .function("Solid", &BRepPrimAPI_MakeCylinder::Solid);
 
     // BRepPrimAPI_MakeSphere
     class_<BRepPrimAPI_MakeSphere>("BRepPrimAPI_MakeSphere")
-        .constructor<double>()                                    // (r) - 1 param
-        .constructor<const gp_Pnt&, double>()                    // (center, r) - 2 params
+        .constructor<double>()
+        .constructor<const gp_Pnt&, double>()
         .function("Shape", optional_override([](BRepPrimAPI_MakeSphere& self) { return self.Shape(); }))
         .function("Solid", &BRepPrimAPI_MakeSphere::Solid);
 
@@ -386,6 +670,54 @@ EMSCRIPTEN_BINDINGS(occt_primitives) {
         .constructor<const gp_Ax2&, double, double>()
         .function("Shape", optional_override([](BRepPrimAPI_MakeTorus& self) { return self.Shape(); }))
         .function("Solid", &BRepPrimAPI_MakeTorus::Solid);
+
+    // BRepPrimAPI_MakePrism
+    class_<BRepPrimAPI_MakePrism>("BRepPrimAPI_MakePrism")
+        .constructor<const TopoDS_Shape&, const gp_Vec&>()
+        .constructor<const TopoDS_Shape&, const gp_Vec&, bool>()
+        .function("Shape", optional_override([](BRepPrimAPI_MakePrism& self) { return self.Shape(); }))
+        .function("IsDone", optional_override([](BRepPrimAPI_MakePrism& self) { return self.IsDone(); }));
+
+    // BRepPrimAPI_MakeRevol
+    class_<BRepPrimAPI_MakeRevol>("BRepPrimAPI_MakeRevol")
+        .constructor<const TopoDS_Shape&, const gp_Ax1&>()
+        .constructor<const TopoDS_Shape&, const gp_Ax1&, double>()
+        .function("Shape", optional_override([](BRepPrimAPI_MakeRevol& self) { return self.Shape(); }))
+        .function("IsDone", optional_override([](BRepPrimAPI_MakeRevol& self) { return self.IsDone(); }));
+}
+
+EMSCRIPTEN_BINDINGS(occt_construction) {
+    // BRepBuilderAPI_MakeEdge
+    class_<BRepBuilderAPI_MakeEdge>("BRepBuilderAPI_MakeEdge")
+        .constructor<const gp_Pnt&, const gp_Pnt&>()
+        .function("Edge", &BRepBuilderAPI_MakeEdge::Edge)
+        .function("IsDone", optional_override([](BRepBuilderAPI_MakeEdge& self) { return self.IsDone(); }));
+
+    // BRepBuilderAPI_MakeWire
+    class_<BRepBuilderAPI_MakeWire>("BRepBuilderAPI_MakeWire")
+        .constructor<>()
+        .constructor<const TopoDS_Edge&>()
+        .function("Add", select_overload<void(const TopoDS_Edge&)>(&BRepBuilderAPI_MakeWire::Add))
+        .function("AddWire", select_overload<void(const TopoDS_Wire&)>(&BRepBuilderAPI_MakeWire::Add))
+        .function("Wire", &BRepBuilderAPI_MakeWire::Wire)
+        .function("IsDone", optional_override([](BRepBuilderAPI_MakeWire& self) { return self.IsDone(); }));
+
+    // BRepBuilderAPI_MakeFace
+    class_<BRepBuilderAPI_MakeFace>("BRepBuilderAPI_MakeFace")
+        .constructor<const TopoDS_Wire&>()
+        .constructor<const gp_Pln&, const TopoDS_Wire&>()
+        .function("Face", &BRepBuilderAPI_MakeFace::Face)
+        .function("IsDone", optional_override([](BRepBuilderAPI_MakeFace& self) { return self.IsDone(); }));
+
+    // BRepBuilderAPI_Sewing
+    class_<BRepBuilderAPI_Sewing>("BRepBuilderAPI_Sewing")
+        .constructor<>()
+        .constructor<double>()
+        .function("Add", &BRepBuilderAPI_Sewing::Add)
+        .function("Perform", &BRepBuilderAPI_Sewing::Perform)
+        .function("SewedShape", &BRepBuilderAPI_Sewing::SewedShape)
+        .function("NbFreeEdges", &BRepBuilderAPI_Sewing::NbFreeEdges)
+        .function("NbMultipleEdges", &BRepBuilderAPI_Sewing::NbMultipleEdges);
 }
 
 EMSCRIPTEN_BINDINGS(occt_booleans) {
@@ -406,6 +738,29 @@ EMSCRIPTEN_BINDINGS(occt_booleans) {
         .constructor<const TopoDS_Shape&, const TopoDS_Shape&>()
         .function("Shape", optional_override([](BRepAlgoAPI_Common& self) { return self.Shape(); }))
         .function("IsDone", optional_override([](BRepAlgoAPI_Common& self) { return self.IsDone(); }));
+
+    // BRepAlgoAPI_Section
+    class_<BRepAlgoAPI_Section>("BRepAlgoAPI_Section")
+        .constructor<const TopoDS_Shape&, const TopoDS_Shape&>()
+        .function("Shape", optional_override([](BRepAlgoAPI_Section& self) { return self.Shape(); }))
+        .function("IsDone", optional_override([](BRepAlgoAPI_Section& self) { return self.IsDone(); }));
+}
+
+EMSCRIPTEN_BINDINGS(occt_fillet) {
+    // BRepFilletAPI_MakeFillet
+    class_<BRepFilletAPI_MakeFillet>("BRepFilletAPI_MakeFillet")
+        .constructor<const TopoDS_Shape&>()
+        .function("Add", select_overload<void(const Standard_Real, const TopoDS_Edge&)>(&BRepFilletAPI_MakeFillet::Add))
+        .function("Shape", optional_override([](BRepFilletAPI_MakeFillet& self) { return self.Shape(); }))
+        .function("IsDone", optional_override([](BRepFilletAPI_MakeFillet& self) { return self.IsDone(); }))
+        .function("NbSurf", &BRepFilletAPI_MakeFillet::NbSurf);
+
+    // BRepFilletAPI_MakeChamfer
+    class_<BRepFilletAPI_MakeChamfer>("BRepFilletAPI_MakeChamfer")
+        .constructor<const TopoDS_Shape&>()
+        .function("Add", select_overload<void(const Standard_Real, const TopoDS_Edge&)>(&BRepFilletAPI_MakeChamfer::Add))
+        .function("Shape", optional_override([](BRepFilletAPI_MakeChamfer& self) { return self.Shape(); }))
+        .function("IsDone", optional_override([](BRepFilletAPI_MakeChamfer& self) { return self.IsDone(); }));
 }
 
 EMSCRIPTEN_BINDINGS(occt_transform) {
@@ -432,9 +787,132 @@ EMSCRIPTEN_BINDINGS(occt_mesh) {
     function("extractMesh", &extractMesh);
 
     // BRepMesh_IncrementalMesh
-    // Note: Perform() is overloaded - but constructors already trigger meshing
     class_<BRepMesh_IncrementalMesh>("BRepMesh_IncrementalMesh")
         .constructor<const TopoDS_Shape&, double>()
         .constructor<const TopoDS_Shape&, double, bool>()
         .function("IsDone", optional_override([](BRepMesh_IncrementalMesh& self) { return self.IsDone(); }));
+}
+
+EMSCRIPTEN_BINDINGS(occt_dataexchange) {
+    // STEPControl_StepModelType enum
+    enum_<STEPControl_StepModelType>("STEPControl_StepModelType")
+        .value("AsIs", STEPControl_AsIs)
+        .value("ManifoldSolidBrep", STEPControl_ManifoldSolidBrep)
+        .value("BrepWithVoids", STEPControl_BrepWithVoids)
+        .value("FacetedBrep", STEPControl_FacetedBrep)
+        .value("FacetedBrepAndBrepWithVoids", STEPControl_FacetedBrepAndBrepWithVoids)
+        .value("ShellBasedSurfaceModel", STEPControl_ShellBasedSurfaceModel)
+        .value("GeometricCurveSet", STEPControl_GeometricCurveSet)
+        .value("Hybrid", STEPControl_Hybrid);
+
+    // IFSelect_ReturnStatus enum (used by STEP reader/writer)
+    enum_<IFSelect_ReturnStatus>("IFSelect_ReturnStatus")
+        .value("RetVoid", IFSelect_RetVoid)
+        .value("RetDone", IFSelect_RetDone)
+        .value("RetError", IFSelect_RetError)
+        .value("RetFail", IFSelect_RetFail)
+        .value("RetStop", IFSelect_RetStop);
+
+    // STEPControl_Writer - low-level API
+    class_<STEPControl_Writer>("STEPControl_Writer")
+        .constructor<>()
+        .function("Transfer", optional_override([](STEPControl_Writer& self, const TopoDS_Shape& shape, STEPControl_StepModelType mode) {
+            return self.Transfer(shape, mode);
+        }))
+        .function("Write", optional_override([](STEPControl_Writer& self, const std::string& filename) {
+            return self.Write(filename.c_str());
+        }))
+        .function("WriteStream", optional_override([](STEPControl_Writer& self) -> std::string {
+            std::ostringstream oss;
+            Standard_Boolean ok = self.WriteStream(oss);
+            if (!ok) return "";
+            return oss.str();
+        }));
+
+    // STEPControl_Reader - low-level API
+    class_<STEPControl_Reader>("STEPControl_Reader")
+        .constructor<>()
+        .function("ReadFile", optional_override([](STEPControl_Reader& self, const std::string& filename) {
+            return self.ReadFile(filename.c_str());
+        }))
+        .function("NbRootsForTransfer", optional_override([](STEPControl_Reader& self) {
+            return self.NbRootsForTransfer();
+        }))
+        .function("TransferRoot", optional_override([](STEPControl_Reader& self, int num) {
+            return self.TransferRoot(num);
+        }))
+        .function("TransferRoots", optional_override([](STEPControl_Reader& self) {
+            return self.TransferRoots();
+        }))
+        .function("OneShape", optional_override([](STEPControl_Reader& self) {
+            return self.OneShape();
+        }));
+
+    // IGESControl_Reader - low-level API
+    class_<IGESControl_Reader>("IGESControl_Reader")
+        .constructor<>()
+        .function("ReadFile", optional_override([](IGESControl_Reader& self, const std::string& filename) {
+            return self.ReadFile(filename.c_str());
+        }))
+        .function("NbRootsForTransfer", optional_override([](IGESControl_Reader& self) {
+            return self.NbRootsForTransfer();
+        }))
+        .function("TransferRoots", optional_override([](IGESControl_Reader& self) {
+            return self.TransferRoots();
+        }))
+        .function("OneShape", optional_override([](IGESControl_Reader& self) {
+            return self.OneShape();
+        }));
+
+    // IGESControl_Writer - low-level API
+    class_<IGESControl_Writer>("IGESControl_Writer")
+        .constructor<>()
+        .function("AddShape", &IGESControl_Writer::AddShape)
+        .function("ComputeModel", &IGESControl_Writer::ComputeModel)
+        .function("Write", optional_override([](IGESControl_Writer& self, const std::string& filename) {
+            return self.Write(filename.c_str());
+        }));
+
+    // StlAPI_Writer - low-level API
+    class_<StlAPI_Writer>("StlAPI_Writer")
+        .constructor<>()
+        .function("SetASCIIMode", optional_override([](StlAPI_Writer& self, bool mode) {
+            self.ASCIIMode() = mode;
+        }))
+        .function("Write", optional_override([](StlAPI_Writer& self, const TopoDS_Shape& shape, const std::string& filename) {
+            return self.Write(shape, filename.c_str());
+        }));
+
+    // Interface_Static - for setting STEP configuration
+    class_<Interface_Static>("Interface_Static")
+        .class_function("SetCVal", optional_override([](const std::string& name, const std::string& val) {
+            return Interface_Static::SetCVal(name.c_str(), val.c_str());
+        }))
+        .class_function("SetIVal", optional_override([](const std::string& name, int val) {
+            return Interface_Static::SetIVal(name.c_str(), val);
+        }))
+        .class_function("SetRVal", optional_override([](const std::string& name, double val) {
+            return Interface_Static::SetRVal(name.c_str(), val);
+        }));
+
+    // -----------------------------------------------
+    // HIGH-LEVEL HELPER FUNCTIONS
+    // These return strings so they work from JS
+    // without needing filesystem access.
+    // -----------------------------------------------
+
+    // STEP
+    function("writeSTEP", &writeSTEP);
+    function("readSTEP", &readSTEP);
+
+    // BRep
+    function("writeBRep", &writeBRep);
+    function("readBRep", &readBRep);
+
+    // STL
+    function("writeSTL", &writeSTL);
+
+    // IGES
+    function("readIGES", &readIGES);
+    function("writeIGES", &writeIGES);
 }
